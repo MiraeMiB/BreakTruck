@@ -1,0 +1,3076 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BreakTruck</title>
+    <style>
+        :root {
+            /* Carbon Palette */
+            --bg-carbon: #121214;
+            --bg-color: #0a0a0c;
+            --bg-grad-1: #1a1a1d;
+            --bg-grad-2: #0a0a0c;
+            --bg-grad-3: #151517;
+            --card-carbon: #1c1c20;
+            --card-grad-1: #1c1c1f;
+            --card-grad-3: #0c0c0e;
+            --card-border: #2e2e36;
+            --input-bg: #141417;
+            
+            /* Text Colors */
+            --text-primary: #f4f4f5;
+            --text-secondary: #a1a1aa;
+            
+            /* Accent Colors (theme-dependent) */
+            --accent-orange: #f97316;
+            --accent-orange-hover: #ea580c;
+            --accent-orange-glow: rgba(249, 115, 22, 0.25);
+            --accent-shadow: color-mix(in srgb, var(--accent-orange), black 45%);
+
+            /* Neutral overlay colors (dark UI) */
+            --overlay-soft: rgba(255, 255, 255, 0.05);
+            --overlay-soft-hover: rgba(255, 255, 255, 0.1);
+            --overlay-strong: rgba(10, 10, 12, 0.6);
+            --overlay-strong-border: rgba(255, 255, 255, 0.03);
+            --overlay-inset: rgba(0, 0, 0, 0.3);
+
+            --accent-red: #ef4444;
+            --accent-green: #22c55e;
+        }
+
+        [data-theme="carbon"] {
+            --bg-color: #0a0a0c; --bg-grad-1: #1a1a1d; --bg-grad-2: #0a0a0c; --bg-grad-3: #151517;
+            --card-carbon: #1c1c20; --card-grad-1: #1c1c1f; --card-grad-3: #0c0c0e;
+            --card-border: #2e2e36; --input-bg: #141417;
+            --text-primary: #f4f4f5; --text-secondary: #a1a1aa;
+            --accent-orange: #f97316; --accent-orange-hover: #ea580c; --accent-orange-glow: rgba(249, 115, 22, 0.25);
+        }
+
+        [data-theme="blue"] {
+            --bg-color: #07090e; --bg-grad-1: #161c28; --bg-grad-2: #07090e; --bg-grad-3: #101623;
+            --card-carbon: #141b26; --card-grad-1: #16202e; --card-grad-3: #090d13;
+            --card-border: #253044; --input-bg: #0f1520;
+            --text-primary: #f1f5f9; --text-secondary: #94a3b8;
+            --accent-orange: #3b82f6; --accent-orange-hover: #2563eb; --accent-orange-glow: rgba(59, 130, 246, 0.25);
+        }
+
+        [data-theme="green"] {
+            --bg-color: #070d09; --bg-grad-1: #14201a; --bg-grad-2: #070d09; --bg-grad-3: #0e1712;
+            --card-carbon: #13201a; --card-grad-1: #16241c; --card-grad-3: #090f0b;
+            --card-border: #24382c; --input-bg: #0e1712;
+            --text-primary: #f0f5f2; --text-secondary: #9cb0a5;
+            --accent-orange: #22c55e; --accent-orange-hover: #16a34a; --accent-orange-glow: rgba(34, 197, 94, 0.25);
+        }
+
+        [data-theme="purple"] {
+            --bg-color: #0c0713; --bg-grad-1: #1e1428; --bg-grad-2: #0c0713; --bg-grad-3: #150e1d;
+            --card-carbon: #1a1224; --card-grad-1: #1e1428; --card-grad-3: #0d0813;
+            --card-border: #33224a; --input-bg: #140e1d;
+            --text-primary: #f4f1f8; --text-secondary: #a99cc0;
+            --accent-orange: #a855f7; --accent-orange-hover: #9333ea; --accent-orange-glow: rgba(168, 85, 247, 0.25);
+        }
+
+        [data-theme="teal"] {
+            --bg-color: #050f11; --bg-grad-1: #0f2529; --bg-grad-2: #050f11; --bg-grad-3: #0a1a1d;
+            --card-carbon: #0e2226; --card-grad-1: #0f2529; --card-grad-3: #061012;
+            --card-border: #1c3a3f; --input-bg: #0a1a1d;
+            --text-primary: #eff8f7; --text-secondary: #93b3b0;
+            --accent-orange: #14b8a6; --accent-orange-hover: #0d9488; --accent-orange-glow: rgba(20, 184, 166, 0.25);
+        }
+
+        [data-theme="light"] {
+            --bg-color: #eef0f3; --bg-grad-1: #eef0f3; --bg-grad-2: #eef0f3; --bg-grad-3: #eef0f3;
+            --card-carbon: #ffffff; --card-grad-1: #ffffff; --card-grad-3: #f6f7f9;
+            --card-border: #e2e4e9; --input-bg: #f3f4f7;
+            --text-primary: #18181b; --text-secondary: #64748b;
+            --accent-orange: #10b981; --accent-orange-hover: #059669; --accent-orange-glow: rgba(16, 185, 129, 0.22);
+            --overlay-soft: rgba(0, 0, 0, 0.035);
+            --overlay-soft-hover: rgba(0, 0, 0, 0.07);
+            --overlay-strong: rgba(0, 0, 0, 0.045);
+            --overlay-strong-border: rgba(0, 0, 0, 0.05);
+            --overlay-inset: rgba(0, 0, 0, 0.035);
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            /* Realistic Carbon Fiber Twill Weave */
+            background-color: var(--bg-color);
+            background-image:
+                repeating-linear-gradient(45deg,
+                    rgba(255,255,255,0.06) 0px,
+                    rgba(255,255,255,0.06) 2px,
+                    rgba(0,0,0,0.35) 2px,
+                    rgba(0,0,0,0.35) 6px,
+                    rgba(255,255,255,0.03) 6px,
+                    rgba(255,255,255,0.03) 8px,
+                    rgba(0,0,0,0.5) 8px,
+                    rgba(0,0,0,0.5) 12px
+                ),
+                repeating-linear-gradient(-45deg,
+                    rgba(255,255,255,0.05) 0px,
+                    rgba(255,255,255,0.05) 2px,
+                    rgba(0,0,0,0.3) 2px,
+                    rgba(0,0,0,0.3) 6px,
+                    rgba(255,255,255,0.02) 6px,
+                    rgba(255,255,255,0.02) 8px,
+                    rgba(0,0,0,0.45) 8px,
+                    rgba(0,0,0,0.45) 12px
+                ),
+                linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 50%, var(--bg-grad-3) 100%);
+            background-size: 16px 16px, 16px 16px, cover;
+            background-attachment: fixed;
+            color: var(--text-primary);
+            padding: 24px 16px;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        [data-theme="light"] body {
+            background-image: linear-gradient(135deg, var(--bg-grad-1) 0%, var(--bg-grad-2) 50%, var(--bg-grad-3) 100%);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 24px;
+            color: var(--text-primary);
+            font-weight: 800;
+            letter-spacing: 1.3px;
+            font-size: 2.86rem;
+            text-transform: uppercase;
+            text-shadow: 0 1px 0 #000, 0 2px 0 #000, 0 3px 0 #000, 0 4px 8px rgba(0,0,0,0.7), 0 0 30px color-mix(in srgb, var(--accent-orange) 15%, transparent);
+            transition: text-shadow 0.3s ease;
+        }
+
+        h1 span {
+            color: var(--accent-orange);
+            text-shadow: 0 1px 0 var(--accent-shadow), 0 2px 0 var(--accent-shadow), 0 3px 6px rgba(0,0,0,0.7), 0 0 30px color-mix(in srgb, var(--accent-orange) 50%, transparent);
+            transition: color 0.3s ease, text-shadow 0.3s ease;
+        }
+
+        [data-theme="light"] h1 {
+            text-shadow: 0 1px 0 rgba(255,255,255,0.6), 0 2px 4px rgba(0,0,0,0.12), 0 0 20px color-mix(in srgb, var(--accent-orange) 12%, transparent);
+        }
+
+        [data-theme="light"] h1 span {
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1), 0 0 20px color-mix(in srgb, var(--accent-orange) 35%, transparent);
+        }
+
+        .weekly-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            margin-bottom: 35px;
+        }
+
+        /* Spodný rad: Sob+Ned rovnaká šírka, zvyšné 3 panely si delia zostatok */
+        .collapsible-stack {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            align-items: start;
+            margin-bottom: 35px;
+        }
+
+        .collapsible > summary {
+            list-style: none;
+            cursor: pointer;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--accent-orange);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            user-select: none;
+        }
+        .collapsible > summary::-webkit-details-marker { display: none; }
+        .collapsible > summary::before {
+            content: '▸';
+            display: inline-block;
+            font-size: 1.1rem;
+            transition: transform 0.2s ease;
+        }
+        .collapsible[open] > summary::before { transform: rotate(90deg); }
+        .collapsible[open] > summary { margin-bottom: 16px; }
+
+        .app-version {
+            position: fixed;
+            right: 12px;
+            bottom: 10px;
+            z-index: 900;
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            background: var(--overlay-strong);
+            border: 1px solid var(--card-border);
+            border-radius: 999px;
+            padding: 3px 10px;
+            opacity: 0.85;
+            pointer-events: none;
+        }
+
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 20px;
+            margin-bottom: 35px;
+            align-items: start;
+        }
+
+        .day-card {
+            background: linear-gradient(160deg, var(--card-grad-1) 0%, var(--card-carbon) 45%, var(--card-grad-3) 100%);
+            border: 1px solid var(--card-border);
+            border-top: 3px solid var(--accent-orange);
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow:
+                0 1px 0 rgba(255,255,255,0.06) inset,
+                0 -14px 24px -14px rgba(0,0,0,0.8) inset,
+                0 10px 20px rgba(0,0,0,0.65),
+                0 2px 0 rgba(0,0,0,0.9);
+            transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+            transform: translateY(0);
+        }
+
+        .day-card:hover {
+            border-color: var(--accent-orange);
+            transform: translateY(-4px);
+            box-shadow:
+                0 1px 0 rgba(255,255,255,0.08) inset,
+                0 -14px 24px -14px rgba(0,0,0,0.8) inset,
+                0 16px 30px rgba(0,0,0,0.7),
+                0 0 22px color-mix(in srgb, var(--accent-orange) 35%, transparent);
+        }
+
+        .day-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent-orange);
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--card-border);
+            padding-bottom: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            letter-spacing: 0.5px;
+        }
+
+        .section-group {
+            margin-bottom: 18px;
+            background: var(--overlay-strong);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--overlay-strong-border);
+        }
+
+        .section-label {
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .section-label.ranajky-label {
+            color: #fdba74;
+        }
+
+        .section-label.shake-label {
+            color: var(--accent-orange);
+        }
+
+        select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--card-border);
+            border-radius: 6px;
+            background-color: var(--input-bg);
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        select:focus {
+            border-color: var(--accent-orange);
+            box-shadow: 0 0 8px var(--accent-orange-glow);
+        }
+
+        .macro-info {
+            font-size: 0.82rem;
+            color: #e4e4e7;
+            background: rgba(255, 255, 255, 0.04);
+            padding: 8px 10px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            line-height: 1.4;
+            border-left: 2px solid var(--accent-orange);
+        }
+
+        .macro-info strong {
+            color: var(--accent-orange);
+        }
+
+        .ingredients-box {
+            background: var(--overlay-inset);
+            border: 1px dashed var(--card-border);
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .ingredients-box ul {
+            list-style-type: disc;
+            padding-left: 18px;
+            margin: 0;
+        }
+
+        .ingredients-box li {
+            margin-bottom: 3px;
+        }
+
+        .custom-builder, .custom-list-container {
+            background: linear-gradient(160deg, var(--card-grad-1) 0%, var(--card-carbon) 45%, var(--card-grad-3) 100%);
+            border: 1px solid var(--card-border);
+            border-top: 3px solid var(--accent-orange);
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow:
+                0 1px 0 rgba(255,255,255,0.06) inset,
+                0 -14px 24px -14px rgba(0,0,0,0.8) inset,
+                0 10px 20px rgba(0,0,0,0.65),
+                0 2px 0 rgba(0,0,0,0.9);
+        }
+
+        .custom-builder h2, .custom-list-container h2 {
+            font-size: 1.1rem;
+            color: var(--accent-orange);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .custom-title-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--card-border);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border-radius: 6px;
+            font-size: 1rem;
+            margin-bottom: 16px;
+            outline: none;
+        }
+
+        .custom-title-input:focus {
+            border-color: var(--accent-orange);
+            box-shadow: 0 0 8px var(--accent-orange-glow);
+        }
+
+        .ingredient-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .ingredient-row select {
+            flex: 2;
+            margin-bottom: 0;
+        }
+
+        .ingredient-row input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid var(--card-border);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border-radius: 6px;
+            width: 80px;
+        }
+
+        .ingredient-row .unit-label {
+            width: 28px;
+            flex-shrink: 0;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .custom-macro-total {
+            background: color-mix(in srgb, var(--accent-orange) 8%, transparent);
+            border: 1px solid color-mix(in srgb, var(--accent-orange) 30%, transparent);
+            border-radius: 8px;
+            padding: 12px 14px;
+            margin-top: 4px;
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 18px;
+        }
+
+        .custom-macro-total strong {
+            color: var(--accent-orange);
+        }
+
+        .custom-macro-total-title {
+            width: 100%;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+
+        .custom-macro-note {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-top: -2px;
+            margin-bottom: 10px;
+        }
+
+        .ingredient-sources {
+            font-size: 0.72rem;
+            color: var(--text-secondary);
+            margin-bottom: 14px;
+            line-height: 1.6;
+        }
+
+        .ingredient-sources summary {
+            cursor: pointer;
+            color: var(--accent-orange);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            font-size: 0.72rem;
+        }
+
+        .ingredient-sources a {
+            color: var(--text-secondary);
+            text-decoration: underline;
+            text-decoration-color: color-mix(in srgb, var(--accent-orange) 40%, transparent);
+        }
+
+        .ingredient-sources a:hover {
+            color: var(--accent-orange);
+        }
+
+        .btn-remove {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.4);
+            color: #fca5a5;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 6px 12px;
+            transition: all 0.2s;
+        }
+
+        .btn-remove:hover {
+            background: var(--accent-red);
+            color: white;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            white-space: nowrap;
+        }
+
+        .btn-add {
+            background: var(--overlay-soft);
+            color: var(--text-primary);
+            border: 1px solid var(--card-border);
+        }
+
+        .btn-add:hover {
+            background: var(--overlay-soft-hover);
+            border-color: var(--text-secondary);
+        }
+
+        .btn-save {
+            background: var(--accent-orange);
+            color: #000;
+        }
+
+        .btn-save:hover {
+            background: var(--accent-orange-hover);
+            color: #fff;
+            box-shadow: 0 0 12px var(--accent-orange-glow);
+        }
+
+        .theme-switcher {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .theme-toggle-btn {
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background: linear-gradient(160deg, var(--card-grad-1) 0%, var(--card-carbon) 45%, var(--card-grad-3) 100%);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            font-size: 1.3rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow:
+                0 1px 0 rgba(255,255,255,0.08) inset,
+                0 6px 14px rgba(0,0,0,0.5),
+                0 0 0 rgba(0,0,0,0);
+            transition: all 0.25s ease;
+        }
+
+        .theme-toggle-btn:hover {
+            border-color: var(--accent-orange);
+            box-shadow:
+                0 1px 0 rgba(255,255,255,0.1) inset,
+                0 8px 18px rgba(0,0,0,0.55),
+                0 0 18px color-mix(in srgb, var(--accent-orange) 40%, transparent);
+            transform: translateY(-2px) rotate(15deg);
+        }
+
+        .theme-menu {
+            display: none;
+            position: absolute;
+            top: 56px;
+            right: 0;
+            min-width: 210px;
+            background: linear-gradient(160deg, var(--card-grad-1) 0%, var(--card-carbon) 45%, var(--card-grad-3) 100%);
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            padding: 8px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.06) inset;
+        }
+
+        .theme-menu.open {
+            display: block;
+        }
+
+        .theme-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 9px 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: background 0.15s ease;
+            white-space: nowrap;
+        }
+
+        .theme-option:hover {
+            background: var(--overlay-soft);
+        }
+
+        .theme-swatch {
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            box-shadow: 0 0 0 2px rgba(0,0,0,0.25) inset, 0 1px 3px rgba(0,0,0,0.4);
+        }
+
+        .btn-reset-week {
+            padding: 13px 28px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            background: linear-gradient(180deg, #ef4444 0%, #c0271f 55%, #9c1c17 100%);
+            color: #fff;
+            border: 1px solid #7f1512;
+            border-bottom: 4px solid #6b1310;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow:
+                0 1px 0 rgba(255,255,255,0.25) inset,
+                0 6px 14px rgba(0,0,0,0.55),
+                0 2px 0 rgba(0,0,0,0.4);
+        }
+
+        .btn-reset-week:hover {
+            background: linear-gradient(180deg, #f65f5f 0%, #d32e26 55%, #a81f19 100%);
+            border-color: #8f1815;
+            box-shadow:
+                0 1px 0 rgba(255,255,255,0.3) inset,
+                0 8px 18px rgba(0,0,0,0.6),
+                0 0 22px rgba(239,68,68,0.5);
+            transform: translateY(-2px);
+        }
+
+        .btn-reset-week:active {
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+            box-shadow:
+                0 1px 0 rgba(255,255,255,0.15) inset,
+                0 2px 6px rgba(0,0,0,0.5);
+        }
+
+        .btn-export {
+            padding: 13px 28px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            background: linear-gradient(180deg, #f97316 0%, #ea580c 55%, #d97706 100%);
+            color: #fff;
+            border: 1px solid #b45309;
+            border-bottom: 4px solid #92400e;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow:
+                0 1px 0 rgba(255,255,255,0.1) inset,
+                0 2px 4px rgba(249, 115, 22, 0.2),
+                0 1px 0 rgba(0,0,0,0.2);
+        }
+
+        .btn-export:hover {
+            background: linear-gradient(180deg, #fb923c 0%, #f97316 55%, #ea580c 100%);
+            border-color: #ca8a04;
+            box-shadow:
+                0 1px 0 rgba(255,255,255,0.15) inset,
+                0 3px 8px rgba(249, 115, 22, 0.3),
+                0 0 12px rgba(249,115,22,0.25);
+            transform: translateY(-2px);
+        }
+
+        .btn-export:active {
+            transform: translateY(2px);
+            border-bottom-width: 1px;
+            box-shadow:
+                0 1px 0 rgba(255,255,255,0.08) inset,
+                0 1px 2px rgba(249, 115, 22, 0.2);
+        }
+
+        .saved-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--overlay-strong);
+            border: 1px solid var(--card-border);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+        }
+
+        .saved-item-info h4 {
+            color: var(--accent-orange);
+            font-size: 1rem;
+            margin-bottom: 4px;
+        }
+
+        .saved-item-info p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .btn-delete-recipe {
+            background: rgba(239, 68, 68, 0.1);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.35);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-delete-recipe:hover {
+            background: var(--accent-red);
+            color: #fff;
+            border-color: var(--accent-red);
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-delete-recipe:active {
+            transform: translateY(0);
+        }
+
+        .btn-planner {
+            padding: 13px 28px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            background: linear-gradient(180deg, #6366f1 0%, #4f46e5 55%, #3730a3 100%);
+            color: #fff;
+            border: 1px solid #3730a3;
+            border-bottom: 4px solid #2e27a0;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 1px 0 rgba(255,255,255,0.15) inset, 0 6px 14px rgba(0,0,0,0.55);
+        }
+        .btn-planner:hover {
+            background: linear-gradient(180deg, #818cf8 0%, #6366f1 55%, #4f46e5 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 1px 0 rgba(255,255,255,0.2) inset, 0 8px 18px rgba(0,0,0,0.6), 0 0 22px rgba(99,102,241,0.5);
+        }
+
+        .btn-export-db {
+            padding: 13px 22px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 800;
+            cursor: pointer;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            background: linear-gradient(180deg, #374151 0%, #1f2937 55%, #111827 100%);
+            color: #d1d5db;
+            border: 1px solid #374151;
+            border-bottom: 4px solid #0f172a;
+            transition: all 0.15s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 1px 0 rgba(255,255,255,0.08) inset, 0 6px 14px rgba(0,0,0,0.55);
+        }
+        .btn-export-db:hover {
+            background: linear-gradient(180deg, #4b5563 0%, #374151 55%, #1f2937 100%);
+            color: #f9fafb;
+            transform: translateY(-2px);
+        }
+
+        /* ===== DENNÝ PLÁNOVAČ ===== */
+        .dp-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.82);
+            z-index: 3000;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 24px 16px;
+            overflow-y: auto;
+        }
+        .dp-overlay.open { display: flex; }
+
+        .dp-box {
+            background: linear-gradient(160deg, var(--card-grad-1) 0%, var(--card-carbon) 45%, var(--card-grad-3) 100%);
+            border: 1px solid var(--card-border);
+            border-top: 3px solid #6366f1;
+            border-radius: 16px;
+            padding: 28px;
+            width: 100%;
+            max-width: 900px;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.8);
+            margin: auto;
+        }
+
+        .dp-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .dp-header h2 {
+            color: #818cf8;
+            font-size: 1.3rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dp-close {
+            background: var(--overlay-soft);
+            border: 1px solid var(--card-border);
+            color: var(--text-secondary);
+            border-radius: 8px;
+            padding: 8px 14px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+        .dp-close:hover { background: var(--overlay-soft-hover); color: var(--text-primary); }
+
+        .dp-controls {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .dp-plan-select {
+            flex: 1;
+            min-width: 180px;
+            padding: 9px 12px;
+            border: 1px solid var(--card-border);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+
+        .dp-plan-name {
+            flex: 2;
+            min-width: 200px;
+            padding: 9px 12px;
+            border: 1px solid var(--card-border);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border-radius: 8px;
+            font-size: 0.9rem;
+        }
+        .dp-plan-name:focus, .dp-plan-select:focus {
+            outline: none;
+            border-color: #6366f1;
+            box-shadow: 0 0 8px rgba(99,102,241,0.3);
+        }
+
+        .dp-meals-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .dp-meal-card {
+            background: var(--overlay-strong);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 14px;
+        }
+
+        .dp-meal-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+
+        .dp-meal-name {
+            flex: 1;
+            padding: 6px 10px;
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            border-radius: 6px;
+            font-size: 0.88rem;
+            font-weight: 600;
+        }
+        .dp-meal-name:focus { outline: none; border-color: #6366f1; }
+
+        .dp-meal-remove {
+            background: rgba(239,68,68,0.15);
+            border: 1px solid rgba(239,68,68,0.4);
+            color: #fca5a5;
+            border-radius: 6px;
+            padding: 5px 9px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+        .dp-meal-remove:hover { background: #ef4444; color: #fff; }
+
+        .dp-meal-mode {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 8px;
+        }
+
+        .dp-mode-btn {
+            flex: 1;
+            padding: 5px 8px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid var(--card-border);
+            background: var(--overlay-soft);
+            color: var(--text-secondary);
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .dp-mode-btn.active {
+            background: rgba(99,102,241,0.2);
+            border-color: #6366f1;
+            color: #818cf8;
+        }
+
+        .dp-recipe-select {
+            width: 100%;
+            padding: 7px 10px;
+            border: 1px solid var(--card-border);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            margin-bottom: 6px;
+        }
+
+        .dp-ing-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+        .dp-ing-row select {
+            flex: 2;
+            padding: 6px 8px;
+            font-size: 0.8rem;
+            margin-bottom: 0;
+        }
+        .dp-ing-row input {
+            flex: 1;
+            padding: 6px 8px;
+            border: 1px solid var(--card-border);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border-radius: 6px;
+            font-size: 0.8rem;
+            min-width: 0;
+        }
+        .dp-ing-row .dp-unit { width: 24px; font-size: 0.75rem; color: var(--text-secondary); text-align: center; flex-shrink: 0; }
+        .dp-ing-row button { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; border-radius: 5px; padding: 4px 7px; cursor: pointer; font-size: 0.9rem; flex-shrink: 0; }
+        .dp-ing-row button:hover { background: #ef4444; color: #fff; }
+
+        .dp-meal-macros {
+            font-size: 0.78rem;
+            background: rgba(99,102,241,0.08);
+            border: 1px solid rgba(99,102,241,0.2);
+            border-radius: 6px;
+            padding: 6px 8px;
+            margin-top: 6px;
+            color: var(--text-secondary);
+        }
+        .dp-meal-macros strong { color: #818cf8; }
+
+        .dp-total {
+            background: rgba(99,102,241,0.1);
+            border: 1px solid rgba(99,102,241,0.3);
+            border-radius: 10px;
+            padding: 14px 18px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px 24px;
+            margin-bottom: 18px;
+        }
+        .dp-total .dp-total-title {
+            width: 100%;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: var(--text-secondary);
+            margin-bottom: 2px;
+        }
+        .dp-total span strong { color: #818cf8; }
+
+        .dp-saved-list { margin-top: 8px; }
+        .dp-saved-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--overlay-strong);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .dp-saved-item:hover { border-color: #6366f1; }
+        .dp-saved-item.active { border-color: #6366f1; background: rgba(99,102,241,0.08); }
+        .dp-saved-item h4 { color: #818cf8; font-size: 0.92rem; margin-bottom: 3px; }
+        .dp-saved-item p { font-size: 0.78rem; color: var(--text-secondary); }
+
+        .btn-edit-recipe {
+            background: rgba(249, 115, 22, 0.1);
+            color: #fdba74;
+            border: 1px solid rgba(249, 115, 22, 0.35);
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.3px;
+            transition: all 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+
+        .btn-edit-recipe:hover {
+            background: var(--accent-orange);
+            color: #000;
+            border-color: var(--accent-orange);
+            box-shadow: 0 4px 14px var(--accent-orange-glow);
+            transform: translateY(-1px);
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.75);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: linear-gradient(160deg, var(--card-grad-1) 0%, var(--card-carbon) 45%, var(--card-grad-3) 100%);
+            border: 1px solid var(--card-border);
+            border-top: 3px solid var(--accent-orange);
+            border-radius: 14px;
+            padding: 28px;
+            width: 100%;
+            max-width: 560px;
+            max-height: 88vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.8);
+        }
+
+        .modal-box h3 {
+            color: var(--accent-orange);
+            font-size: 1.2rem;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .modal-label {
+            display: block;
+            color: var(--accent-orange);
+            font-weight: 700;
+            margin-bottom: 6px;
+            font-size: 0.88rem;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 10px 12px;
+            background: var(--input-bg);
+            border: 1px solid var(--card-border);
+            color: var(--text-primary);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            margin-bottom: 14px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        .modal-input:focus {
+            border-color: var(--accent-orange);
+            box-shadow: 0 0 8px var(--accent-orange-glow);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .btn-modal-cancel {
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: var(--overlay-soft);
+            color: var(--text-secondary);
+            border: 1px solid var(--card-border);
+            transition: all 0.2s;
+        }
+
+        .btn-modal-cancel:hover {
+            background: var(--overlay-soft-hover);
+            color: var(--text-primary);
+        }
+
+        .btn-modal-save {
+            padding: 10px 22px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            background: var(--accent-orange);
+            color: #000;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-modal-save:hover {
+            background: var(--accent-orange-hover);
+            color: #fff;
+            box-shadow: 0 0 14px var(--accent-orange-glow);
+        }
+
+        .ing-edit-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .ing-edit-row select {
+            flex: 2;
+            margin-bottom: 0;
+        }
+
+        .ing-edit-row input {
+            flex: 1;
+            padding: 9px;
+            border: 1px solid var(--card-border);
+            background: var(--input-bg);
+            color: var(--text-primary);
+            border-radius: 6px;
+            min-width: 0;
+        }
+
+        .ing-edit-row .unit-lbl {
+            width: 28px;
+            flex-shrink: 0;
+            font-size: 0.82rem;
+            color: var(--text-secondary);
+            text-align: center;
+        }
+
+        .section-divider {
+            border: none;
+            border-top: 1px solid var(--card-border);
+            margin: 18px 0;
+        }
+
+        /* ===== v1.20: jednotné tlačidlá — zaoblenie 8px, lesklý 3D efekt ===== */
+        .btn, .btn-reset-week, .btn-export, .btn-planner, .btn-export-db,
+        .btn-modal-save, .btn-modal-cancel, .btn-edit-recipe, .btn-delete-recipe,
+        .btn-remove, .dp-close, .dp-mode-btn, .dp-meal-remove {
+            border-radius: 8px;
+        }
+
+        .btn-reset-week, .btn-export, .btn-planner, .btn-export-db, .btn-save, .btn-modal-save,
+        .btn-reset-week:hover, .btn-export:hover, .btn-planner:hover, .btn-export-db:hover, .btn-save:hover, .btn-modal-save:hover,
+        .btn-reset-week:active, .btn-export:active, .btn-planner:active, .btn-export-db:active, .btn-save:active, .btn-modal-save:active {
+            background: linear-gradient(180deg, rgba(255,255,255,0.3) 0 50%, rgba(255,255,255,0) 50%), linear-gradient(180deg, var(--c1), var(--c2));
+            border: 0;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -4px 8px rgba(0,0,0,0.35), 0 0 0 1px var(--c1), 0 0 14px var(--glow), 0 5px 10px rgba(0,0,0,0.55);
+            transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.12s ease;
+        }
+        .btn-reset-week:hover, .btn-export:hover, .btn-planner:hover, .btn-export-db:hover, .btn-save:hover, .btn-modal-save:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.5), inset 0 -4px 8px rgba(0,0,0,0.35), 0 0 0 1px var(--c1), 0 0 22px var(--glow), 0 8px 14px rgba(0,0,0,0.55);
+        }
+        .btn-reset-week:active, .btn-export:active, .btn-planner:active, .btn-export-db:active, .btn-save:active, .btn-modal-save:active {
+            filter: none;
+            transform: translateY(2px);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.4), inset 0 -2px 5px rgba(0,0,0,0.35), 0 0 0 1px var(--c1), 0 0 8px var(--glow), 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .btn-reset-week { --c1: #f65f5f; --c2: #c0271f; --c3: #6b1310; --glow: rgba(239,68,68,0.55); color: #fff; }
+        .btn-export     { --c1: #fb923c; --c2: #ea580c; --c3: #92400e; --glow: rgba(249,115,22,0.55); color: #fff; }
+        .btn-planner    { --c1: #818cf8; --c2: #4f46e5; --c3: #2e27a0; --glow: rgba(99,102,241,0.55); color: #fff; }
+        .btn-export-db, .btn-export-db:hover { --c1: #4b5563; --c2: #1f2937; --c3: #0b0f19; --glow: rgba(156,163,175,0.4); color: #d1d5db; }
+        .btn-save, .btn-modal-save,
+        .btn-save:hover, .btn-modal-save:hover {
+            --c1: color-mix(in srgb, var(--accent-orange), white 28%);
+            --c2: var(--accent-orange);
+            --c3: var(--accent-shadow);
+            --glow: color-mix(in srgb, var(--accent-orange) 55%, transparent);
+            color: #000;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="theme-switcher" id="themeSwitcher">
+        <button class="theme-toggle-btn" onclick="toggleThemeMenu()" aria-label="Zmeniť farebnú tému">
+            🎨
+        </button>
+        <div class="theme-menu" id="themeMenu">
+            <div class="theme-option" data-theme-value="carbon" onclick="setTheme('carbon')">
+                <span class="theme-swatch" style="background:#f97316;"></span> Carbon / Orange
+            </div>
+            <div class="theme-option" data-theme-value="blue" onclick="setTheme('blue')">
+                <span class="theme-swatch" style="background:#3b82f6;"></span> Deep Blue
+            </div>
+            <div class="theme-option" data-theme-value="green" onclick="setTheme('green')">
+                <span class="theme-swatch" style="background:#22c55e;"></span> Forest Green
+            </div>
+            <div class="theme-option" data-theme-value="purple" onclick="setTheme('purple')">
+                <span class="theme-swatch" style="background:#a855f7;"></span> Royal Purple
+            </div>
+            <div class="theme-option" data-theme-value="teal" onclick="setTheme('teal')">
+                <span class="theme-swatch" style="background:#14b8a6;"></span> Ocean Teal
+            </div>
+            <div class="theme-option" data-theme-value="light" onclick="setTheme('light')">
+                <span class="theme-swatch" style="background:#10b981; border:1px solid #ccc;"></span> Light Minimal
+            </div>
+        </div>
+    </div>
+
+    <h1>Break<span>Truck</span></h1>
+
+    <div style="text-align:left; margin-bottom: 24px; padding-left: 4px; display: flex; gap: 12px; flex-wrap: wrap;">
+        <button class="btn btn-reset-week" onclick="resetWeek()">🔄 Resetovať týždeň</button>
+        <button class="btn btn-export" onclick="exportToPdf()">📥 Export JPG</button>
+        <button class="btn btn-planner" onclick="openDayPlanner()">📅 Denný plánovač</button>
+        <button class="btn btn-export-db" onclick="exportDatabase()">💾 Export DB</button>
+        <label class="btn btn-export-db" style="cursor:pointer;">📂 Import DB<input type="file" accept=".json" onchange="importDatabase(event)" style="display:none;"></label>
+        <button class="btn btn-export-db" onclick="openGhModal()">☁️ GitHub sync</button>
+        <span id="ghToolbarStatus" style="align-self:center; font-size:0.78rem; color:var(--text-secondary);"></span>
+    </div>
+
+    <div class="weekly-grid" id="weeklyGridPart1"></div>
+
+    <div class="bottom-grid" id="bottomGrid">
+        <!-- Sobota (index 5) a Nedeľa (index 6) sa vkladajú cez JS -->
+    </div>
+
+    <div class="collapsible-stack">
+        <details class="custom-builder collapsible" id="customBuilderPanel">
+            <summary>🥣 Vlastné zloženie</summary>
+            <div class="collapsible-body">
+                <input type="text" id="customBreakfastName" class="custom-title-input" placeholder="Názov vlastných raňajok" />
+                <div id="ingredientList"></div>
+                <div class="custom-macro-total" id="customMacroTotal"></div>
+                <div class="custom-macro-note">Prepočet na zadané množstvá (ref. hodnoty na 100g/100ml/ks/PL).</div>
+                <div class="ingredient-sources" id="ingredientSources"></div>
+                <div class="btn-group">
+                    <button class="btn btn-add" onclick="addIngredientRow()">+ Ingrediencia</button>
+                    <button class="btn btn-add" onclick="openCreateIngredientModal()" style="background: linear-gradient(160deg, var(--card-grad-1) 0%, var(--card-carbon) 45%, var(--card-grad-3) 100%); border: 2px solid var(--accent-orange);">⭐ Nová surovina</button>
+                    <button class="btn btn-save" onclick="saveCustomBreakfast()">Uložiť recept</button>
+                </div>
+            </div>
+        </details>
+
+        <details class="custom-list-container collapsible" id="savedRecipesPanel">
+            <summary>📋 Všetky recepty</summary>
+            <div class="collapsible-body">
+                <div id="savedCustomList"></div>
+            </div>
+        </details>
+
+        <details class="custom-list-container collapsible" id="allIngredientsPanel">
+            <summary>🧪 Všetky suroviny</summary>
+            <div class="collapsible-body">
+                <div id="customIngredientList"></div>
+            </div>
+        </details>
+    </div>
+
+    <div class="app-version" id="appVersion"></div>
+
+    <script>
+        const APP_VERSION = '1.21';
+        const defaultRanajkyData = [
+            { id: 'r1', name: 'Ryžová kaša', kcal: 458, p: '29-31g', c: '50-60g', f: '5-8g', price: 1.90, ingredients: ['70 g ryžová kaša', '30 g Prime Whey', '5 g psyllia', '1 PL arašidového krému'] },
+            { id: 'r2', name: 'Kukuričná kaša', kcal: '430-470', p: '30-35g', c: '50-60g', f: '6-9g', price: 1.33, ingredients: ['70 g kukuričná kaša', '30 g Prime Whey', '5 g psyllia', '1 PL arašidového krému'] },
+            { id: 'r3', name: 'Pohánková kaša', kcal: '430-470', p: '32-36g', c: '45-55g', f: '7-10g', price: 1.59, ingredients: ['70 g pohánková kaša', '30 g Prime Whey', '5 g psyllia', '1 PL arašidového krému'] },
+            { id: 'r4', name: 'Chia kaša', kcal: '365-395', p: '21-24g', c: '32-37g', f: '12-15g', price: 1.81, ingredients: ['70 g chia kaša', '5 g psyllia', '1 PL arašidového krému'] },
+            { id: 'r5', name: 'Granola + jogurt (Protein)', kcal: '420-480', p: '25-35g', c: '30-40g', f: '12-18g', price: 1.80, ingredients: ['250 g gréckeho jogurtu', '50 g Protein Granoly'] },
+            { id: 'r6', name: 'Granola + jogurt (Mixit)', kcal: '430-550', p: '25-35g', c: '35-45g', f: '12-18g', price: 2.10, ingredients: ['250 g gréckeho jogurtu', '50 g Mixit Granoly'] },
+            { id: 'r7', name: 'Skyr', kcal: 400, p: '47g', c: '12g', f: '18g', price: 1.50, ingredients: ['150 g skyr', '30 g Prime Whey', '5 g psyllia', '2 PL arašidového krému'] },
+            { id: 'r8', name: 'Tvaroh', kcal: 440, p: '48-52g', c: '12-18g', f: '12-15g', price: 2.31, ingredients: ['250 g polot. tvaroh', '30 g Prime Whey', '5 g psyllia', '1 PL arašidového krému'] },
+            { id: 'r9', name: 'Grécky jogurt', kcal: 425, p: '45g', c: '20g', f: '16g', price: 1.70, ingredients: ['250 g grécky jogurt', '30 g Prime Whey', '5 g psyllia', '1 PL arašidového krému'] },
+            { id: 'r10', name: 'Cottage', kcal: 360, p: '49g', c: '12g', f: '12g', price: 1.70, ingredients: ['150 g cottage', '30 g Prime Whey', '5 g psyllia', '1 PL arašidového krému'] },
+            { id: 'r11', name: 'Vajca + chlebík', kcal: 380, p: '28g', c: '30g', f: '18g', price: 1.60, ingredients: ['4 vajcia natvrdo', '4 ks hrachové chlebíky'] },
+            { id: 'r12', name: 'Vajca + cottage', kcal: 410, p: '35g', c: '15g', f: '20g', price: 2.10, ingredients: ['3 vajcia natvrdo', '150 g cottage cheese', '2 ks hrachové chlebíky'] },
+            { id: 'r13', name: 'Vajca + šunka', kcal: 350, p: '32g', c: '12g', f: '16g', price: 1.85, ingredients: ['3 vajcia natvrdo', '100 g šunky', '3 ks hrachové chlebíky'] },
+            { id: 'r14', name: 'Vajca + avokádo', kcal: 430, p: '22g', c: '14g', f: '28g', price: 2.20, ingredients: ['3 vajcia natvrdo', '1/2 avokádo', '3 ks hrachové chlebíky'] },
+            { id: 'r15', name: 'Vajca + šunka + avokádo', kcal: 460, p: '28g', c: '10g', f: '30g', price: 2.50, ingredients: ['2 vajcia natvrdo', '1/2 avokádo', '100 g šunky', '2 ks hrachové chlebíky'] },
+            { id: 'r16', name: 'Cottage + šunka', kcal: 310, p: '36g', c: '8g', f: '12g', price: 1.95, ingredients: ['200 g cottage cheese', '80 g šunka', '2 ks hrachové chlebíky'] }
+        ];
+
+        let customRecipes = [];
+        let ranajkyData = [];
+
+        const shakeData = [
+            { id: 's1', name: 'Lotus', kcal: 460, p: '32-33g', c: '38-42g', f: '16-18g', price: 1.73, ingredients: ['300 ml plnotučného mlieka', '30 g Prime Whey Vanilla', '5 Lotus sušienok', 'štipka škorice'] },
+            { id: 's2', name: 'Lotus krém', kcal: 400, p: '32-33g', c: '25-30g', f: '15-17g', price: 1.65, ingredients: ['300 ml plnotučného mlieka', '30 g Prime Whey Vanilla', '1 PL Lotus krém', 'štipka škorice'] },
+            { id: 's3', name: 'Banán', kcal: 410, p: '32-33g', c: '38-42g', f: '11-12g', price: 1.68, ingredients: ['300 ml plnotučného mlieka', '30 g Prime Whey Vanilla', '1 stredný banán', 'štipka škorice'] },
+            { id: 's4', name: 'Med', kcal: 350, p: '33g', c: '30g', f: '11g', price: 1.50, ingredients: ['300 ml plnotučného mlieka', '30 g Prime Whey Vanilla', '1 PL med', 'štipka škorice'] },
+            { id: 's5', name: 'Arašidové maslo', kcal: 400, p: '35-36g', c: '15-18g', f: '18-20g', price: 1.68, ingredients: ['300 ml plnotučného mlieka', '30 g Prime Whey Vanilla', '1 PL arašidového krému', 'štipka škorice'] }
+        ];
+
+        const days = ['Pondelok', 'Utorok', 'Streda', 'Štvrtok', 'Piatok', 'Sobota', 'Nedeľa'];
+        let daySelections = { ranajky: {}, shake: {} };
+
+        // Overrides pre defaultné recepty (ranajky + shake) uložené používateľom
+        let recipeOverrides = {};   // { id: { ...upravené polia } }
+        let shakeOverrides = {};
+        // Overrides pre defaultné suroviny
+        let ingredientOverrides = {};
+
+        function loadStorage() {
+            const savedCustom = localStorage.getItem('bt_custom_recipes');
+            if (savedCustom) {
+                try { customRecipes = JSON.parse(savedCustom); } catch(e) { customRecipes = []; }
+            }
+
+            try { recipeOverrides = JSON.parse(localStorage.getItem('bt_recipe_overrides') || '{}'); } catch(e) { recipeOverrides = {}; }
+            try { shakeOverrides = JSON.parse(localStorage.getItem('bt_shake_overrides') || '{}'); } catch(e) { shakeOverrides = {}; }
+            try { ingredientOverrides = JSON.parse(localStorage.getItem('bt_ingredient_overrides') || '{}'); } catch(e) { ingredientOverrides = {}; }
+
+            rebuildRanajkyData();
+
+            const savedSelections = localStorage.getItem('bt_day_selections');
+            if (savedSelections) {
+                try { daySelections = JSON.parse(savedSelections); } catch(e) { daySelections = { ranajky: {}, shake: {} }; }
+            }
+        }
+
+        function rebuildRanajkyData() {
+            // Aplikuj overrides na defaultné recepty
+            const mergedDefaults = defaultRanajkyData.map(r =>
+                recipeOverrides[r.id] ? { ...r, ...recipeOverrides[r.id] } : r
+            );
+            ranajkyData = [...mergedDefaults, ...customRecipes];
+        }
+
+        function getShakeItem(id) {
+            const base = shakeData.find(s => s.id === id);
+            if (!base) return null;
+            return shakeOverrides[id] ? { ...base, ...shakeOverrides[id] } : base;
+        }
+
+        function getAllShakes() {
+            return shakeData.map(s => shakeOverrides[s.id] ? { ...s, ...shakeOverrides[s.id] } : s);
+        }
+
+        function saveStorage() {
+            localStorage.setItem('bt_custom_recipes', JSON.stringify(customRecipes));
+            localStorage.setItem('bt_day_selections', JSON.stringify(daySelections));
+            localStorage.setItem('bt_recipe_overrides', JSON.stringify(recipeOverrides));
+            localStorage.setItem('bt_shake_overrides', JSON.stringify(shakeOverrides));
+            localStorage.setItem('bt_ingredient_overrides', JSON.stringify(ingredientOverrides));
+            scheduleSync();
+        }
+
+        function renderIngredientSources() {
+            const el = document.getElementById('ingredientSources');
+            if (!el) return;
+            const links = defaultIngredients
+                .map(name => ({ name, source: ingredientMacros[name].source }))
+                .filter(x => x.source);
+            el.innerHTML = `
+                <details>
+                    <summary>Zdroje výživových údajov (${links.length})</summary>
+                    <div style="margin-top:8px;">
+                        ${links.map(l => `${l.name}: <a href="${l.source}" target="_blank" rel="noopener">${l.source}</a>`).join('<br>')}
+                    </div>
+                </details>
+            `;
+        }
+
+        function initApp() {
+            const vEl = document.getElementById('appVersion');
+            if (vEl) vEl.textContent = 'v' + APP_VERSION;
+            loadStorage();
+
+            const grid1 = document.getElementById('weeklyGridPart1');
+            const bottomGrid = document.getElementById('bottomGrid');
+            grid1.innerHTML = '';
+            // Odstráň staré day-cards zo spodného gridu
+            bottomGrid.querySelectorAll('.day-card').forEach(el => el.remove());
+
+
+            days.forEach((day, index) => {
+                const dayCard = document.createElement('div');
+                dayCard.className = 'day-card';
+                
+                dayCard.innerHTML = `
+                    <div class="day-title">${day}</div>
+                    
+                    <div class="section-group">
+                        <div class="section-label ranajky-label">🥣 Výber raňajok:</div>
+                        <select id="ranajky-select-${index}" onchange="updateDay('${index}', 'ranajky')"></select>
+                        <div class="macro-info" id="ranajky-macro-${index}"></div>
+                        <div class="ingredients-box" id="ranajky-ing-${index}"></div>
+                    </div>
+
+                    <div class="section-group">
+                        <div class="section-label shake-label">🥤 Výber shake:</div>
+                        <select id="shake-select-${index}" onchange="updateDay('${index}', 'shake')"></select>
+                        <div class="macro-info" id="shake-macro-${index}"></div>
+                        <div class="ingredients-box" id="shake-ing-${index}"></div>
+                    </div>
+                `;
+                if (index < 5) {
+                    grid1.appendChild(dayCard);
+                } else {
+                    // Sobota (5) a Nedeľa (6) — vložiť PRED custom panely
+                    bottomGrid.appendChild(dayCard);
+                }
+            });
+
+            loadCustomIngredients();
+            loadDpPlans();
+            refreshDropdowns();
+            renderAllRecipes();
+            renderAllIngredients();
+            initCustomBuilder();
+            renderIngredientSources();
+            ghInitialPull();
+        }
+
+        function resetWeek() {
+            if (!confirm('Naozaj chcete vynulovať výber raňajok a shake pre celý týždeň?')) return;
+            daySelections = { ranajky: {}, shake: {} };
+            saveStorage();
+            refreshDropdowns();
+        }
+
+        function refreshDropdowns() {
+            const allShakes = getAllShakes();
+            days.forEach((day, index) => {
+                const ranSelect = document.getElementById(`ranajky-select-${index}`);
+                if (!ranSelect) return;
+                let currentRan = daySelections.ranajky[index] || '';
+                if (currentRan && !ranajkyData.some(r => r.id === currentRan)) {
+                    currentRan = '';
+                    daySelections.ranajky[index] = currentRan;
+                }
+                const ranOptions = ranajkyData.map(r => `<option value="${r.id}" ${r.id === currentRan ? 'selected' : ''}>${r.name}</option>`).join('');
+                ranSelect.innerHTML = `<option value="" ${currentRan === '' ? 'selected' : ''}>-- Vyber raňajky --</option>${ranOptions}`;
+
+                const shakeSelect = document.getElementById(`shake-select-${index}`);
+                if (!shakeSelect) return;
+                let currentShake = daySelections.shake[index] || '';
+                if (currentShake && !allShakes.some(s => s.id === currentShake)) {
+                    currentShake = '';
+                    daySelections.shake[index] = currentShake;
+                }
+                const shakeOptions = allShakes.map(s => `<option value="${s.id}" ${s.id === currentShake ? 'selected' : ''}>${s.name}</option>`).join('');
+                shakeSelect.innerHTML = `<option value="" ${currentShake === '' ? 'selected' : ''}>-- Vyber shake --</option>${shakeOptions}`;
+
+                updateDay(index, 'ranajky');
+                updateDay(index, 'shake');
+            });
+            saveStorage();
+        }
+
+        function updateDay(dayIndex, type) {
+            const select = document.getElementById(`${type}-select-${dayIndex}`);
+            if (!select) return;
+            const selectedId = select.value;
+            daySelections[type][dayIndex] = selectedId;
+
+            let item;
+            if (type === 'ranajky') {
+                item = ranajkyData.find(d => d.id === selectedId);
+            } else {
+                item = getShakeItem(selectedId);
+            }
+
+            const macroEl = document.getElementById(`${type}-macro-${dayIndex}`);
+            const ingEl = document.getElementById(`${type}-ing-${dayIndex}`);
+
+            if (item) {
+                macroEl.innerHTML = `<strong>Kcal:</strong> ${item.kcal} | <strong>B:</strong> ${item.p} | <strong>T:</strong> ${item.f} | <strong>S:</strong> ${item.c}`;
+                ingEl.innerHTML = `<ul>${item.ingredients.map(ing => `<li>${ing}</li>`).join('')}</ul>`;
+            } else {
+                macroEl.innerHTML = '';
+                ingEl.innerHTML = '';
+            }
+
+            saveStorage();
+        }
+
+        const defaultIngredients = ['Ryžová kaša', 'Kukuričná kaša', 'Pohánková kaša', 'Chia kaša', 'Prime Whey', 'Psyllium', 'Arašidový krém', 'Grécky jogurt', 'Protein Granola', 'Mixit Granola', 'Skyr', 'Tvaroh', 'Cottage cheese', 'Vajcia natvrdo', 'Hrachové chlebíky', 'Šunka', 'Avokádo'];
+
+        // Priemerné makro hodnoty (kcal, bielkoviny p, sacharidy c, tuky f) na základnú jednotku (per)
+        // Hodnoty prevzaté priamo z výživových údajov konkrétnych produktov (pozri zdroje nižšie)
+        const ingredientMacros = {
+            'Ryžová kaša':        { unit: 'g',  per: 100, kcal: 356, p: 7,    c: 74,  f: 2.5,  source: 'https://www.proteinaco.sk/tovar/ryzova-kasa-natural-400-g/' },
+            'Kukuričná kaša':     { unit: 'g',  per: 100, kcal: 357, p: 8.63, c: 77.3,f: 0.4,  source: 'https://www.proteinaco.sk/tovar/corn-porridge-400g-natural-flavour/' },
+            'Pohánková kaša':     { unit: 'g',  per: 100, kcal: 350, p: 13,   c: 71,  f: 3.4,  source: 'https://www.proteinaco.sk/tovar/pohankova-kasa-natural-400-g/' },
+            'Chia kaša':          { unit: 'g',  per: 100, kcal: 405, p: 34.2, c: 45.1,f: 8.6,  source: 'https://www.proteinaco.sk/tovar/proteinove-kase-s-chia-1-600-g---5-prichuti/' },
+            'Prime Whey':         { unit: 'g',  per: 100, kcal: 368, p: 77.8, c: 5.9, f: 3.2,  source: 'https://www.proteinaco.sk/tovar/prime-whey-900-g/' },
+            'Psyllium':           { unit: 'g',  per: 100, kcal: 350, p: 3,    c: 85,  f: 1,    source: null },
+            'Arašidový krém':     { unit: 'PL', per: 1,   kcal: 85.5,p: 2.7,  c: 4.95,f: 6.51, source: 'https://www.proteinaco.sk/tovar/arasidovy-krem-s-karamelom-1-kg/' },
+            'Grécky jogurt':      { unit: 'g',  per: 100, kcal: 97,  p: 9,    c: 4,   f: 5,    source: null },
+            'Protein Granola':    { unit: 'g',  per: 100, kcal: 447, p: 27.8, c: 41.9,f: 17.5, source: 'https://www.proteinaco.sk/tovar/granola-high-protein-mandle-a-skorica-400-g/' },
+            'Mixit Granola':      { unit: 'g',  per: 100, kcal: 402, p: 21,   c: 29,  f: 10,   source: 'https://www.mixit.sk/produkt/proteinova-granola-z-pece-toffee-and-kesu-3058' },
+            'Skyr':               { unit: 'g',  per: 100, kcal: 63,  p: 11,   c: 4,   f: 0.2,  source: null },
+            'Tvaroh':             { unit: 'g',  per: 100, kcal: 90.5,p: 10,   c: 4,   f: 3.8,  source: 'https://www.kaloricketabulky.sk/potraviny/tvaroh-polotucny-3-8-pilos' },
+            'Cottage cheese':     { unit: 'g',  per: 100, kcal: 98,  p: 11,   c: 3.4, f: 4.3,  source: null },
+            'Vajcia natvrdo':     { unit: 'ks', per: 1,   kcal: 78,  p: 6.5,  c: 0.6, f: 5.5,  source: null },
+            'Hrachové chlebíky':  { unit: 'ks', per: 1,   kcal: 34,  p: 2.1,  c: 5.5, f: 0.1,  source: 'https://www.kaloricketabulky.sk/potraviny/hrachove-chlebicky-100-s-morskou-solou-celpo' },
+            'Šunka':              { unit: 'g',  per: 100, kcal: 113, p: 20,   c: 1,   f: 3,    source: null },
+            'Avokádo':            { unit: 'ks', per: 1,   kcal: 322, p: 4,    c: 17.5,f: 29.5, source: null }
+        };
+
+
+        function initCustomBuilder() {
+            const list = document.getElementById('ingredientList');
+            list.innerHTML = '';
+            for(let i = 0; i < 3; i++) {
+                addIngredientRow();
+            }
+        }
+
+        function addIngredientRow() {
+            const list = document.getElementById('ingredientList');
+            const row = document.createElement('div');
+            row.className = 'ingredient-row';
+            
+            const options = defaultIngredients.map(ing => `<option value="${ing}">${ing}</option>`).join('');
+            
+            row.innerHTML = `
+                <select onchange="onIngredientRowChange(this)">
+                    <option value="">-- vyberte ingredienciu --</option>
+                    ${options}
+                </select>
+                <input type="number" min="0" step="0.1" placeholder="množstvo" oninput="updateCustomMacros()" />
+                <span class="unit-label">-</span>
+                <button class="btn-remove" onclick="this.parentElement.remove(); updateCustomMacros()">×</button>
+            `;
+            list.appendChild(row);
+            updateCustomMacros();
+        }
+
+        function onIngredientRowChange(selectEl) {
+            const row = selectEl.closest('.ingredient-row');
+            const unitLabel = row.querySelector('.unit-label');
+            const macro = ingredientMacros[selectEl.value];
+            unitLabel.textContent = macro ? macro.unit : '-';
+            updateCustomMacros();
+        }
+
+        function calculateCustomMacros() {
+            const rows = document.querySelectorAll('#ingredientList .ingredient-row');
+            const totals = { kcal: 0, p: 0, c: 0, f: 0 };
+            const ingredientLines = [];
+
+            rows.forEach(row => {
+                const select = row.querySelector('select');
+                const amountInput = row.querySelector('input');
+                const name = select.value;
+                const amount = parseFloat(amountInput.value);
+                const macro = ingredientMacros[name];
+
+                if (name && macro && amount > 0) {
+                    const ratio = amount / macro.per;
+                    totals.kcal += macro.kcal * ratio;
+                    totals.p += macro.p * ratio;
+                    totals.c += macro.c * ratio;
+                    totals.f += macro.f * ratio;
+                    ingredientLines.push(`${amount} ${macro.unit} ${name}`);
+                } else if (name && amount > 0) {
+                    ingredientLines.push(`${amount} ${name}`);
+                } else if (name) {
+                    ingredientLines.push(name);
+                }
+            });
+
+            return { totals, ingredientLines };
+        }
+
+        function updateCustomMacros() {
+            const { totals } = calculateCustomMacros();
+            const totalEl = document.getElementById('customMacroTotal');
+            totalEl.innerHTML = `
+                <span class="custom-macro-total-title">Spolu za zadané množstvá:</span>
+                <span><strong>Kcal:</strong> ${Math.round(totals.kcal)}</span>
+                <span><strong>B:</strong> ${totals.p.toFixed(1)}g</span>
+                <span><strong>T:</strong> ${totals.f.toFixed(1)}g</span>
+                <span><strong>S:</strong> ${totals.c.toFixed(1)}g</span>
+            `;
+        }
+
+        function saveCustomBreakfast() {
+            const nameInput = document.getElementById('customBreakfastName');
+            const customName = nameInput.value.trim();
+
+            if (!customName) {
+                alert('Prosím, zadajte názov vlastných raňajok!');
+                return;
+            }
+
+            const { totals, ingredientLines } = calculateCustomMacros();
+
+            if (ingredientLines.length === 0) {
+                alert('Prosím, vyberte aspoň jednu ingredienciu s množstvom!');
+                return;
+            }
+
+            const newCustomItem = {
+                id: 'custom_' + Date.now(),
+                name: '⭐ ' + customName,
+                kcal: Math.round(totals.kcal),
+                p: totals.p.toFixed(1) + 'g',
+                c: totals.c.toFixed(1) + 'g',
+                f: totals.f.toFixed(1) + 'g',
+                price: 0,
+                ingredients: ingredientLines
+            };
+
+            customRecipes.push(newCustomItem);
+            rebuildRanajkyData();
+
+            saveStorage();
+            refreshDropdowns();
+            renderAllRecipes();
+
+            nameInput.value = '';
+            initCustomBuilder();
+
+            alert(`Vlastné raňajky "${customName}" boli uložené!`);
+        }
+
+        function recipeItemHTML(item, isDefault, isShake) {
+            const isOverridden = isDefault && (isShake ? shakeOverrides[item.id] : recipeOverrides[item.id]);
+            const tag = isDefault
+                ? `<span style="font-size:0.7rem; background:${isOverridden ? 'rgba(249,115,22,0.18)' : 'rgba(161,161,170,0.12)'}; color:${isOverridden ? 'var(--accent-orange)' : 'var(--text-secondary)'}; border-radius:4px; padding:2px 6px; margin-left:6px;">${isOverridden ? '✏️ upravený' : 'pôvodný'}</span>`
+                : `<span style="font-size:0.7rem; background:rgba(249,115,22,0.12); color:var(--accent-orange); border-radius:4px; padding:2px 6px; margin-left:6px;">⭐ vlastný</span>`;
+
+            const resetBtn = isDefault && isOverridden
+                ? `<button class="btn-delete-recipe" style="background:rgba(161,161,170,0.1); color:var(--text-secondary); border-color:rgba(161,161,170,0.3);" onclick="${isShake ? `resetShakeOverride` : `resetRecipeOverride`}('${item.id}')">↩ Reset</button>`
+                : '';
+            const deleteBtn = !isDefault
+                ? `<button class="btn-delete-recipe" onclick="deleteCustomRecipe('${item.id}')">🗑️</button>`
+                : '';
+
+            return `
+                <div class="saved-item">
+                    <div class="saved-item-info" style="min-width:0; flex:1;">
+                        <h4 style="font-size:0.92rem;">${item.name}${tag}</h4>
+                        <p style="font-size:0.8rem;"><strong style="color:var(--accent-orange);">Kcal:</strong> ${item.kcal} | <strong style="color:var(--accent-orange);">B:</strong> ${item.p} | <strong style="color:var(--accent-orange);">T:</strong> ${item.f} | <strong style="color:var(--accent-orange);">S:</strong> ${item.c}</p>
+                        <p style="margin-top:3px; font-size:0.76rem; color:var(--text-secondary); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${item.ingredients.join(', ')}</p>
+                    </div>
+                    <div style="display:flex; flex-direction:column; gap:5px; flex-shrink:0; margin-left:8px;">
+                        <button class="btn-edit-recipe" onclick="openEditRecipeModal('${item.id}', ${isShake})">✏️</button>
+                        ${resetBtn}
+                        ${deleteBtn}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAllRecipes() {
+            const container = document.getElementById('savedCustomList');
+            // Raňajky sekcia
+            let html = `<div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); margin-bottom:8px; margin-top:4px;">🥣 Raňajky (${ranajkyData.length})</div>`;
+            html += ranajkyData.map(item => {
+                const isDefault = defaultRanajkyData.some(d => d.id === item.id);
+                return recipeItemHTML(item, isDefault, false);
+            }).join('');
+
+            // Shake sekcia
+            const allShakes = getAllShakes();
+            html += `<div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); margin-bottom:8px; margin-top:16px;">🥤 Shake (${allShakes.length})</div>`;
+            html += allShakes.map(item => recipeItemHTML(item, true, true)).join('');
+
+            container.innerHTML = html;
+        }
+
+        function resetRecipeOverride(id) {
+            if (!confirm('Obnoviť pôvodný recept?')) return;
+            delete recipeOverrides[id];
+            rebuildRanajkyData();
+            saveStorage();
+            refreshDropdowns();
+            renderAllRecipes();
+        }
+
+        function resetShakeOverride(id) {
+            if (!confirm('Obnoviť pôvodný shake?')) return;
+            delete shakeOverrides[id];
+            saveStorage();
+            refreshDropdowns();
+            renderAllRecipes();
+        }
+
+        function deleteCustomRecipe(id) {
+            if (confirm('Naozaj chcete vymazať tento vlastný recept?')) {
+                customRecipes = customRecipes.filter(r => r.id !== id);
+                rebuildRanajkyData();
+                saveStorage();
+                refreshDropdowns();
+                renderAllRecipes();
+            }
+        }
+
+        function setTheme(themeName) {
+            document.documentElement.setAttribute('data-theme', themeName);
+            try { localStorage.setItem('breaktruck_theme', themeName); } catch (e) {}
+            document.getElementById('themeMenu').classList.remove('open');
+        }
+
+        function toggleThemeMenu() {
+            document.getElementById('themeMenu').classList.toggle('open');
+        }
+
+        function loadSavedTheme() {
+            let saved = 'carbon';
+            try { saved = localStorage.getItem('breaktruck_theme') || 'carbon'; } catch (e) {}
+            document.documentElement.setAttribute('data-theme', saved);
+        }
+
+        document.addEventListener('click', function(e) {
+            const switcher = document.getElementById('themeSwitcher');
+            if (switcher && !switcher.contains(e.target)) {
+                document.getElementById('themeMenu').classList.remove('open');
+            }
+        });
+
+        loadSavedTheme();
+
+        function openCreateIngredientModal() {
+            document.getElementById('createIngredientModal').classList.add('open');
+        }
+
+        function closeCreateIngredientModal() {
+            document.getElementById('createIngredientModal').classList.remove('open');
+            document.getElementById('newIngredientName').value = '';
+            document.getElementById('newIngredientKcal').value = '';
+            document.getElementById('newIngredientP').value = '';
+            document.getElementById('newIngredientF').value = '';
+            document.getElementById('newIngredientC').value = '';
+        }
+
+        function saveNewIngredient() {
+            const name = document.getElementById('newIngredientName').value.trim();
+            const unit = document.getElementById('newIngredientUnit').value;
+            const kcal = parseFloat(document.getElementById('newIngredientKcal').value) || 0;
+            const p = parseFloat(document.getElementById('newIngredientP').value) || 0;
+            const f = parseFloat(document.getElementById('newIngredientF').value) || 0;
+            const c = parseFloat(document.getElementById('newIngredientC').value) || 0;
+
+            if (!name) {
+                alert('Prosím, zadaj názov ingrediencie');
+                return;
+            }
+
+            // Ulož do ingredientMacros
+            ingredientMacros[name] = {
+                unit: unit,
+                per: unit === 'g' || unit === 'ml' ? 100 : 1,
+                kcal: kcal,
+                p: p,
+                c: c,
+                f: f,
+                source: null,
+                custom: true
+            };
+
+            // Pridat do defaultIngredients
+            if (!defaultIngredients.includes(name)) {
+                defaultIngredients.push(name);
+            }
+
+            // Uloz do localStorage
+            saveCustomIngredients();
+
+            // Refreshni selecty v ingredientoch
+            refreshIngredientSelects();
+            renderAllIngredients();
+
+            alert('✅ Ingrediencia "' + name + '" bola úspešne uložená!');
+            closeCreateIngredientModal();
+        }
+
+        function refreshIngredientSelects() {
+            const selects = document.querySelectorAll('#ingredientList select');
+            selects.forEach(select => {
+                const selectedValue = select.value;
+                select.innerHTML = '<option value="">-- Vyber ingredienciu --</option>';
+                defaultIngredients.forEach(ing => {
+                    const option = document.createElement('option');
+                    option.value = ing;
+                    option.textContent = ing;
+                    if (ing === selectedValue) option.selected = true;
+                    select.appendChild(option);
+                });
+            });
+        }
+
+        // Nacitaj custom ingrediencie pri startu
+        function loadCustomIngredients() {
+            // Ulož pôvodné hodnoty pred akýmikoľvek zmenami
+            Object.keys(ingredientMacros).forEach(name => {
+                if (!originalIngredientMacros[name]) {
+                    originalIngredientMacros[name] = { ...ingredientMacros[name] };
+                }
+            });
+
+            // Aplikuj ingredient overrides (editované defaultné suroviny)
+            Object.keys(ingredientOverrides).forEach(name => {
+                ingredientMacros[name] = { ...ingredientMacros[name], ...ingredientOverrides[name] };
+            });
+
+            // Načítaj vlastné ingrediencie
+            try {
+                const customIng = JSON.parse(localStorage.getItem('customIngredients') || '{}');
+                Object.keys(customIng).forEach(name => {
+                    if (!defaultIngredients.includes(name)) {
+                        defaultIngredients.push(name);
+                    }
+                    ingredientMacros[name] = customIng[name];
+                });
+            } catch (e) {}
+        }
+
+        // ===== EDITÁCIA RECEPTOV =====
+        let editingRecipeId = null;
+        let editingRecipeIsShake = false;
+
+        function openEditRecipeModal(id, isShake) {
+            isShake = !!isShake;
+            editingRecipeIsShake = isShake;
+
+            // Nájdi recept (custom, default ranajky alebo shake)
+            let recipe = null;
+            if (isShake) {
+                recipe = getShakeItem(id);
+            } else {
+                recipe = ranajkyData.find(r => r.id === id);
+            }
+            if (!recipe) return;
+            editingRecipeId = id;
+
+            // Pre defaultné recepty: ingrediencie sú textové popisy, nie kalkulovateľné riadky
+            const isDefault = isShake ? true : defaultRanajkyData.some(d => d.id === id);
+            document.getElementById('editRecipeIsDefault').value = isDefault ? '1' : '0';
+            document.getElementById('editRecipeName').value = recipe.name.replace('⭐ ', '');
+
+            // Naplň ingrediencie
+            const ingList = document.getElementById('editIngredientList');
+            ingList.innerHTML = '';
+
+            // Parsuj ingrediencie zo stringu ("70 g Ryžová kaša")
+            recipe.ingredients.forEach(ingStr => {
+                addEditIngredientRow(ingStr);
+            });
+
+            updateEditMacros();
+            document.getElementById('editRecipeModal').classList.add('open');
+        }
+
+        function closeEditRecipeModal() {
+            editingRecipeId = null;
+            document.getElementById('editRecipeModal').classList.remove('open');
+        }
+
+        function addEditIngredientRow(prefillStr) {
+            const list = document.getElementById('editIngredientList');
+            const row = document.createElement('div');
+            row.className = 'ing-edit-row';
+
+            const options = defaultIngredients.map(ing => `<option value="${ing}">${ing}</option>`).join('');
+
+            row.innerHTML = `
+                <select onchange="onEditIngChange(this)" style="flex:2; margin-bottom:0;">
+                    <option value="">-- ingrediencia --</option>
+                    ${options}
+                </select>
+                <input type="number" min="0" step="0.1" placeholder="0" oninput="updateEditMacros()" style="flex:1; padding:9px; border:1px solid var(--card-border); background:var(--input-bg); color:var(--text-primary); border-radius:6px; min-width:0;" />
+                <span class="unit-lbl">-</span>
+                <button style="background:rgba(239,68,68,0.15); border:1px solid rgba(239,68,68,0.4); color:#fca5a5; border-radius:6px; font-weight:bold; font-size:1.1rem; cursor:pointer; padding:5px 10px; flex-shrink:0;" onclick="this.parentElement.remove(); updateEditMacros()">×</button>
+            `;
+            list.appendChild(row);
+
+            // Predvyplň ak je string
+            if (prefillStr) {
+                // "70 g Ryžová kaša" → amount=70, name=Ryžová kaša
+                const match = prefillStr.match(/^([\d.]+)\s+(\S+)\s+(.+)$/);
+                const matchKs = prefillStr.match(/^([\d.]+)\s+(ks|PL)\s+(.+)$/i);
+                const sel = row.querySelector('select');
+                const inp = row.querySelector('input');
+                const lbl = row.querySelector('.unit-lbl');
+
+                let amount = '', ingName = '';
+                if (matchKs) {
+                    amount = matchKs[1];
+                    ingName = matchKs[3];
+                } else if (match) {
+                    amount = match[1];
+                    ingName = match[3];
+                }
+
+                // Hľadaj zhodu v defaultIngredients
+                const found = defaultIngredients.find(n => n.toLowerCase() === ingName.toLowerCase()) || ingName;
+                if (sel) {
+                    for (let opt of sel.options) {
+                        if (opt.value.toLowerCase() === found.toLowerCase()) {
+                            opt.selected = true;
+                            break;
+                        }
+                    }
+                    const macro = ingredientMacros[sel.value];
+                    lbl.textContent = macro ? macro.unit : '-';
+                }
+                if (inp && amount) inp.value = amount;
+            }
+        }
+
+        function onEditIngChange(sel) {
+            const row = sel.closest('.ing-edit-row');
+            const lbl = row.querySelector('.unit-lbl');
+            const macro = ingredientMacros[sel.value];
+            lbl.textContent = macro ? macro.unit : '-';
+            updateEditMacros();
+        }
+
+        function updateEditMacros() {
+            const rows = document.querySelectorAll('#editIngredientList .ing-edit-row');
+            const totals = { kcal: 0, p: 0, c: 0, f: 0 };
+            rows.forEach(row => {
+                const sel = row.querySelector('select');
+                const inp = row.querySelector('input');
+                const name = sel.value;
+                const amount = parseFloat(inp.value);
+                const macro = ingredientMacros[name];
+                if (name && macro && amount > 0) {
+                    const ratio = amount / macro.per;
+                    totals.kcal += macro.kcal * ratio;
+                    totals.p += macro.p * ratio;
+                    totals.c += macro.c * ratio;
+                    totals.f += macro.f * ratio;
+                }
+            });
+            const el = document.getElementById('editMacroTotal');
+            el.innerHTML = `<strong>Kcal:</strong> ${Math.round(totals.kcal)} | <strong>B:</strong> ${totals.p.toFixed(1)}g | <strong>T:</strong> ${totals.f.toFixed(1)}g | <strong>S:</strong> ${totals.c.toFixed(1)}g`;
+        }
+
+        function saveEditedRecipe() {
+            const name = document.getElementById('editRecipeName').value.trim();
+            if (!name) { alert('Zadaj názov receptu'); return; }
+            const isDefault = document.getElementById('editRecipeIsDefault').value === '1';
+
+            const rows = document.querySelectorAll('#editIngredientList .ing-edit-row');
+            const totals = { kcal: 0, p: 0, c: 0, f: 0 };
+            const ingredientLines = [];
+            let hasCalcIngredients = false;
+
+            rows.forEach(row => {
+                const sel = row.querySelector('select');
+                const inp = row.querySelector('input');
+                const ingName = sel ? sel.value : '';
+                const amount = parseFloat(inp ? inp.value : 0);
+                const macro = ingredientMacros[ingName];
+                if (ingName && macro && amount > 0) {
+                    const ratio = amount / macro.per;
+                    totals.kcal += macro.kcal * ratio;
+                    totals.p += macro.p * ratio;
+                    totals.c += macro.c * ratio;
+                    totals.f += macro.f * ratio;
+                    ingredientLines.push(`${amount} ${macro.unit} ${ingName}`);
+                    hasCalcIngredients = true;
+                } else if (ingName && amount > 0) {
+                    ingredientLines.push(`${amount} ${ingName}`);
+                } else if (ingName) {
+                    ingredientLines.push(ingName);
+                }
+            });
+
+            if (ingredientLines.length === 0) { alert('Pridaj aspoň jednu ingredienciu'); return; }
+
+            // Vypočítaj makrá — ak sú kalkulovateľné ingrediencie, použij ich; inak použi ručne zadané
+            const kcalInput = parseFloat(document.getElementById('editRecipeKcal').value);
+            const pInput = document.getElementById('editRecipeP').value.trim();
+            const fInput = document.getElementById('editRecipeF').value.trim();
+            const cInput = document.getElementById('editRecipeC').value.trim();
+
+            const finalKcal = hasCalcIngredients ? Math.round(totals.kcal) : (kcalInput || 0);
+            const finalP = hasCalcIngredients ? totals.p.toFixed(1) + 'g' : (pInput || '0g');
+            const finalF = hasCalcIngredients ? totals.f.toFixed(1) + 'g' : (fInput || '0g');
+            const finalC = hasCalcIngredients ? totals.c.toFixed(1) + 'g' : (cInput || '0g');
+
+            const updatedFields = {
+                name: name,
+                kcal: finalKcal,
+                p: finalP,
+                f: finalF,
+                c: finalC,
+                ingredients: ingredientLines
+            };
+
+            if (editingRecipeIsShake) {
+                shakeOverrides[editingRecipeId] = updatedFields;
+            } else if (isDefault) {
+                recipeOverrides[editingRecipeId] = updatedFields;
+            } else {
+                const idx = customRecipes.findIndex(r => r.id === editingRecipeId);
+                if (idx !== -1) {
+                    customRecipes[idx] = { ...customRecipes[idx], ...updatedFields, name: '⭐ ' + name };
+                }
+            }
+
+            rebuildRanajkyData();
+            saveStorage();
+            refreshDropdowns();
+            renderAllRecipes();
+            closeEditRecipeModal();
+        }
+
+        // ===== EDITÁCIA INGREDIENCIÍ =====
+        let editingIngredientName = null;
+        let editingIngredientIsCustom = false;
+
+        function openEditIngredientModal(name, isCustom) {
+            editingIngredientName = name;
+            editingIngredientIsCustom = !!isCustom;
+            const macro = ingredientMacros[name];
+            if (!macro) return;
+
+            // Ulož originál ak ešte nie je uložený
+            if (!originalIngredientMacros[name]) {
+                originalIngredientMacros[name] = { ...macro };
+            }
+
+            document.getElementById('editIngName').value = name;
+            document.getElementById('editIngIsCustom').value = isCustom ? '1' : '0';
+            document.getElementById('editIngUnit').value = macro.unit;
+            document.getElementById('editIngKcal').value = macro.kcal;
+            document.getElementById('editIngP').value = macro.p;
+            document.getElementById('editIngF').value = macro.f;
+            document.getElementById('editIngC').value = macro.c;
+
+            document.getElementById('editIngredientModal').classList.add('open');
+        }
+
+        function closeEditIngredientModal() {
+            editingIngredientName = null;
+            document.getElementById('editIngredientModal').classList.remove('open');
+        }
+
+        function saveEditedIngredient() {
+            const newName = document.getElementById('editIngName').value.trim();
+            const unit = document.getElementById('editIngUnit').value;
+            const kcal = parseFloat(document.getElementById('editIngKcal').value) || 0;
+            const p = parseFloat(document.getElementById('editIngP').value) || 0;
+            const f = parseFloat(document.getElementById('editIngF').value) || 0;
+            const c = parseFloat(document.getElementById('editIngC').value) || 0;
+            const isCustom = document.getElementById('editIngIsCustom').value === '1';
+
+            if (!newName) { alert('Zadaj názov ingrediencie'); return; }
+
+            const oldName = editingIngredientName;
+            const updated = { unit, per: (unit === 'g' || unit === 'ml') ? 100 : 1, kcal, p, c, f, source: ingredientMacros[oldName]?.source || null, custom: isCustom };
+
+            if (isCustom) {
+                // Vlastná ingrediencia — ulož priamo
+                if (newName !== oldName) {
+                    delete ingredientMacros[oldName];
+                    const oldIdx = defaultIngredients.indexOf(oldName);
+                    if (oldIdx !== -1) defaultIngredients[oldIdx] = newName;
+                    else if (!defaultIngredients.includes(newName)) defaultIngredients.push(newName);
+                }
+                ingredientMacros[newName] = updated;
+                saveCustomIngredients();
+            } else {
+                // Defaultná ingrediencia — ulož ako override
+                ingredientOverrides[oldName] = updated;
+                ingredientMacros[oldName] = updated;
+                saveStorage();
+            }
+
+            renderAllIngredients();
+            refreshIngredientSelects();
+            closeEditIngredientModal();
+        }
+
+        function deleteCustomIngredient(name) {
+            if (!confirm(`Vymazať ingredienciu "${name}"?`)) return;
+            delete ingredientMacros[name];
+            const idx = defaultIngredients.indexOf(name);
+            if (idx !== -1) defaultIngredients.splice(idx, 1);
+            saveCustomIngredients();
+            renderAllIngredients();
+            refreshIngredientSelects();
+        }
+
+        // Pôvodné defaultné ingrediencie pre reset
+        const originalIngredientMacros = {};
+
+        function renderAllIngredients() {
+            const container = document.getElementById('customIngredientList');
+            if (!container) return;
+
+            // Zisti custom ingrediencie
+            let customIngNames = [];
+            try {
+                const customIng = JSON.parse(localStorage.getItem('customIngredients') || '{}');
+                customIngNames = Object.keys(customIng);
+            } catch(e) {}
+
+            // Defaultné suroviny
+            const defaultNames = Object.keys(originalIngredientMacros).length > 0
+                ? Object.keys(originalIngredientMacros)
+                : [...defaultIngredients].filter(n => !customIngNames.includes(n));
+
+            let html = '';
+
+            // Sekcia: Pôvodné suroviny
+            html += `<div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); margin-bottom:8px; margin-top:4px;">Pôvodné (${defaultIngredients.filter(n => !customIngNames.includes(n)).length})</div>`;
+
+            defaultIngredients.filter(n => !customIngNames.includes(n)).forEach(name => {
+                const m = ingredientMacros[name];
+                const isOverridden = ingredientOverrides[name];
+                if (!m) return;
+                const tag = isOverridden
+                    ? `<span style="font-size:0.68rem; background:rgba(249,115,22,0.18); color:var(--accent-orange); border-radius:4px; padding:1px 5px; margin-left:5px;">✏️ upravená</span>`
+                    : '';
+                const resetBtn = isOverridden
+                    ? `<button class="btn-delete-recipe" style="background:rgba(161,161,170,0.1); color:var(--text-secondary); border-color:rgba(161,161,170,0.3); font-size:0.72rem; padding:5px 8px;" onclick="resetIngredientOverride('${name}')">↩</button>`
+                    : '';
+                html += `
+                    <div class="saved-item" style="margin-bottom:6px;">
+                        <div class="saved-item-info" style="min-width:0; flex:1;">
+                            <h4 style="font-size:0.88rem;">${name}${tag} <span style="font-weight:400; color:var(--text-secondary); font-size:0.75rem;">/ ${m.per}${m.unit}</span></h4>
+                            <p style="font-size:0.78rem;">Kcal: <strong style="color:var(--accent-orange);">${m.kcal}</strong> | B: ${m.p}g | T: ${m.f}g | S: ${m.c}g</p>
+                        </div>
+                        <div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0; margin-left:6px;">
+                            <button class="btn-edit-recipe" style="font-size:0.72rem; padding:5px 8px;" onclick="openEditIngredientModal('${name}', false)">✏️</button>
+                            ${resetBtn}
+                        </div>
+                    </div>`;
+            });
+
+            // Sekcia: Vlastné suroviny
+            if (customIngNames.length > 0) {
+                html += `<div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.6px; color:var(--text-secondary); margin-bottom:8px; margin-top:14px;">Vlastné (${customIngNames.length})</div>`;
+                customIngNames.forEach(name => {
+                    const m = ingredientMacros[name];
+                    if (!m) return;
+                    html += `
+                        <div class="saved-item" style="margin-bottom:6px;">
+                            <div class="saved-item-info" style="min-width:0; flex:1;">
+                                <h4 style="font-size:0.88rem;">${name} <span style="font-weight:400; color:var(--text-secondary); font-size:0.75rem;">/ ${m.per}${m.unit}</span> <span style="font-size:0.68rem; background:rgba(249,115,22,0.12); color:var(--accent-orange); border-radius:4px; padding:1px 5px;">⭐</span></h4>
+                                <p style="font-size:0.78rem;">Kcal: <strong style="color:var(--accent-orange);">${m.kcal}</strong> | B: ${m.p}g | T: ${m.f}g | S: ${m.c}g</p>
+                            </div>
+                            <div style="display:flex; flex-direction:column; gap:4px; flex-shrink:0; margin-left:6px;">
+                                <button class="btn-edit-recipe" style="font-size:0.72rem; padding:5px 8px;" onclick="openEditIngredientModal('${name}', true)">✏️</button>
+                                <button class="btn-delete-recipe" style="font-size:0.72rem; padding:5px 8px;" onclick="deleteCustomIngredient('${name}')">🗑️</button>
+                            </div>
+                        </div>`;
+                });
+            }
+
+            container.innerHTML = html;
+        }
+
+        function resetIngredientOverride(name) {
+            if (!confirm(`Obnoviť pôvodné hodnoty pre "${name}"?`)) return;
+            delete ingredientOverrides[name];
+            // Obnov pôvodné hodnoty z originalIngredientMacros ak existujú
+            if (originalIngredientMacros[name]) {
+                ingredientMacros[name] = { ...originalIngredientMacros[name] };
+            }
+            saveStorage();
+            renderAllIngredients();
+        }
+
+        // ===== VYLEPŠENÝ EXPORT =====
+        // ===== OPRAVA UKLADANIA =====
+        // Centralizovaná funkcia pre ukladanie vlastných surovín
+        function saveCustomIngredients() {
+            try {
+                const customIng = {};
+                defaultIngredients.forEach(name => {
+                    if (ingredientMacros[name] && ingredientMacros[name].custom) {
+                        customIng[name] = ingredientMacros[name];
+                    }
+                });
+                localStorage.setItem('customIngredients', JSON.stringify(customIng));
+            } catch(e) { console.error('Chyba ukladania surovín:', e); }
+            scheduleSync();
+        }
+
+        // ===== SNAPSHOT DATABÁZY (suroviny, recepty, plány) =====
+        function getCustomIngredientsObj() {
+            const ci = {};
+            defaultIngredients.forEach(name => {
+                if (ingredientMacros[name] && ingredientMacros[name].custom) ci[name] = ingredientMacros[name];
+            });
+            return ci;
+        }
+
+        function getSnapshot() {
+            return {
+                version: APP_VERSION,
+                customRecipes,
+                recipeOverrides,
+                shakeOverrides,
+                ingredientOverrides,
+                customIngredients: getCustomIngredientsObj(),
+                dayPlans: dpPlans
+            };
+        }
+
+        function snapshotIsEmpty(db) {
+            return !(db.customRecipes && db.customRecipes.length)
+                && !Object.keys(db.recipeOverrides || {}).length
+                && !Object.keys(db.shakeOverrides || {}).length
+                && !Object.keys(db.ingredientOverrides || {}).length
+                && !Object.keys(db.customIngredients || {}).length
+                && !Object.keys(db.dayPlans || {}).length;
+        }
+
+        function applySnapshot(db) {
+            ghApplying = true;
+            try {
+                customRecipes = Array.isArray(db.customRecipes) ? db.customRecipes : [];
+                recipeOverrides = db.recipeOverrides || {};
+                shakeOverrides = db.shakeOverrides || {};
+                ingredientOverrides = db.ingredientOverrides || {};
+                if (db.dayPlans !== undefined) dpPlans = db.dayPlans || {};
+
+                // zahoď aktuálne vlastné suroviny a vráť pôvodné hodnoty
+                [...defaultIngredients].forEach(n => {
+                    if (ingredientMacros[n] && ingredientMacros[n].custom) {
+                        delete ingredientMacros[n];
+                        delete originalIngredientMacros[n];
+                        defaultIngredients.splice(defaultIngredients.indexOf(n), 1);
+                    }
+                });
+                Object.keys(originalIngredientMacros).forEach(n => {
+                    ingredientMacros[n] = { ...originalIngredientMacros[n] };
+                });
+                Object.keys(ingredientOverrides).forEach(n => {
+                    if (ingredientMacros[n]) ingredientMacros[n] = { ...ingredientMacros[n], ...ingredientOverrides[n] };
+                });
+                const ci = db.customIngredients || {};
+                Object.keys(ci).forEach(n => {
+                    if (!defaultIngredients.includes(n)) defaultIngredients.push(n);
+                    ingredientMacros[n] = ci[n];
+                });
+
+                rebuildRanajkyData();
+                saveStorage();
+                saveCustomIngredients();
+                saveDpPlans();
+                refreshDropdowns();
+                renderAllRecipes();
+                renderAllIngredients();
+                refreshIngredientSelects();
+                if (typeof renderDpPlanSelector === 'function') renderDpPlanSelector();
+            } finally {
+                ghApplying = false;
+            }
+        }
+
+        // ===== EXPORT / IMPORT DATABÁZY (súbor) =====
+        function exportDatabase() {
+            const db = { ...getSnapshot(), exportDate: new Date().toISOString() };
+            const blob = new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'BreakTruck-DB-' + new Date().toISOString().split('T')[0] + '.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function importDatabase(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const db = JSON.parse(e.target.result);
+                    const when = db.exportDate || db.savedAt;
+                    if (!confirm(`Importovať databázu z ${when ? new Date(when).toLocaleString('sk-SK') : 'neznámy dátum'}?\nPrepíše aktuálne recepty, suroviny a plány.`)) { event.target.value = ''; return; }
+                    applySnapshot(db);
+                    localStorage.removeItem('bt_snap');   // vynúti označenie ako zmenené a odoslanie
+                    scheduleSync();
+                    alert('✅ Databáza úspešne importovaná!');
+                } catch(err) {
+                    alert('❌ Chyba importu: ' + err.message);
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        // ===== GITHUB SYNC =====
+        let ghApplying = false, ghTimer = null, ghBusy = false;
+
+        function ghGetCfg() {
+            try { return JSON.parse(localStorage.getItem('bt_gh_cfg') || '{}'); } catch(e) { return {}; }
+        }
+
+        function ghStatus(msg, ok) {
+            const color = ok === false ? '#fca5a5' : (ok ? '#86efac' : 'var(--text-secondary)');
+            ['ghStatus', 'ghToolbarStatus'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) { el.textContent = msg; el.style.color = color; }
+            });
+        }
+
+        function ghUrl(cfg) {
+            const path = (cfg.path || 'breaktruck-data.json').split('/').map(encodeURIComponent).join('/');
+            return `https://api.github.com/repos/${encodeURIComponent(cfg.owner)}/${encodeURIComponent(cfg.repo)}/contents/${path}`;
+        }
+
+        function ghReady(cfg) { return !!(cfg.token && cfg.owner && cfg.repo); }
+
+        // Vráti objekt s dátami, alebo null ak súbor neexistuje
+        async function ghFetchRemote(cfg) {
+            if (ghReady(cfg)) {
+                const res = await fetch(`${ghUrl(cfg)}?ref=${encodeURIComponent(cfg.branch || 'main')}&t=${Date.now()}`, {
+                    headers: { 'Authorization': 'Bearer ' + cfg.token, 'Accept': 'application/vnd.github.raw+json' },
+                    cache: 'no-store'
+                });
+                if (res.status === 404) return null;
+                if (!res.ok) throw new Error('GitHub odpovedal ' + res.status);
+                return await res.json();
+            }
+            // bez tokenu: súbor publikovaný spolu so stránkou (GitHub Pages)
+            try {
+                const res = await fetch((cfg.path || 'breaktruck-data.json') + '?t=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) return null;
+                return await res.json();
+            } catch(e) { return null; }
+        }
+
+        async function ghPush() {
+            const cfg = ghGetCfg();
+            if (!ghReady(cfg)) { ghStatus('Chýba token / repozitár – nastav v ☁️ GitHub sync', false); return false; }
+            if (ghBusy) return false;
+            ghBusy = true;
+            try {
+                ghStatus('Nahrávam na GitHub…');
+                const branch = cfg.branch || 'main';
+                const headers = { 'Authorization': 'Bearer ' + cfg.token, 'Accept': 'application/vnd.github+json' };
+                const payload = { ...getSnapshot(), savedAt: localStorage.getItem('bt_modified') || new Date().toISOString() };
+                const content = btoa(unescape(encodeURIComponent(JSON.stringify(payload, null, 2))));
+
+                for (let attempt = 0; attempt < 2; attempt++) {
+                    let sha;
+                    const g = await fetch(`${ghUrl(cfg)}?ref=${encodeURIComponent(branch)}&t=${Date.now()}`, { headers, cache: 'no-store' });
+                    if (g.ok) sha = (await g.json()).sha;
+                    else if (g.status !== 404) throw new Error('GitHub odpovedal ' + g.status);
+
+                    const body = { message: 'BreakTruck: aktualizácia dát', content, branch };
+                    if (sha) body.sha = sha;
+                    const put = await fetch(ghUrl(cfg), { method: 'PUT', headers: { ...headers, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+                    if (put.ok) {
+                        ghStatus('✓ Uložené na GitHub ' + new Date().toLocaleTimeString('sk-SK'), true);
+                        return true;
+                    }
+                    if (put.status !== 409 && put.status !== 422) throw new Error('GitHub odpovedal ' + put.status + (put.status === 401 || put.status === 403 ? ' (skontroluj token a oprávnenia)' : ''));
+                }
+                throw new Error('konflikt pri ukladaní, skús znova');
+            } catch(e) {
+                ghStatus('✗ Nahratie zlyhalo: ' + e.message, false);
+                return false;
+            } finally {
+                ghBusy = false;
+            }
+        }
+
+        // Volá sa po každej zmene dát; nahrá až keď sa zmenili suroviny / recepty / plány
+        function scheduleSync() {
+            if (ghApplying) return;
+            let snap;
+            try { snap = JSON.stringify(getSnapshot()); } catch(e) { return; }
+            if (snap === localStorage.getItem('bt_snap')) return;
+            localStorage.setItem('bt_snap', snap);
+            localStorage.setItem('bt_modified', new Date().toISOString());
+            const cfg = ghGetCfg();
+            if (cfg.auto && ghReady(cfg)) {
+                ghStatus('Zmeny čakajú na odoslanie…');
+                clearTimeout(ghTimer);
+                ghTimer = setTimeout(ghPush, 2000);
+            }
+        }
+
+        async function ghInitialPull() {
+            const cfg = ghGetCfg();
+            try {
+                const remote = await ghFetchRemote(cfg);
+                if (!remote) return;
+                const local = getSnapshot();
+                const localMod = localStorage.getItem('bt_modified') || '';
+                const remoteNewer = remote.savedAt && remote.savedAt > localMod;
+                if (snapshotIsEmpty(local) || remoteNewer) {
+                    if (snapshotIsEmpty(remote) && !snapshotIsEmpty(local)) return;
+                    applySnapshot(remote);
+                    localStorage.setItem('bt_snap', JSON.stringify(getSnapshot()));
+                    localStorage.setItem('bt_modified', remote.savedAt || new Date().toISOString());
+                    ghStatus('✓ Dáta načítané z GitHubu', true);
+                } else if (remote.savedAt && remote.savedAt < localMod && cfg.auto && ghReady(cfg)) {
+                    ghPush();
+                }
+            } catch(e) {
+                ghStatus('Načítanie z GitHubu zlyhalo: ' + e.message, false);
+            }
+        }
+
+        function openGhModal() {
+            const cfg = ghGetCfg();
+            document.getElementById('ghOwner').value = cfg.owner || '';
+            document.getElementById('ghRepo').value = cfg.repo || '';
+            document.getElementById('ghBranch').value = cfg.branch || 'main';
+            document.getElementById('ghPath').value = cfg.path || 'breaktruck-data.json';
+            document.getElementById('ghToken').value = cfg.token || '';
+            document.getElementById('ghAuto').checked = !!cfg.auto;
+            document.getElementById('ghModal').classList.add('open');
+        }
+
+        function closeGhModal() { document.getElementById('ghModal').classList.remove('open'); }
+
+        function saveGhCfg() {
+            const cfg = {
+                owner: document.getElementById('ghOwner').value.trim(),
+                repo: document.getElementById('ghRepo').value.trim(),
+                branch: document.getElementById('ghBranch').value.trim() || 'main',
+                path: document.getElementById('ghPath').value.trim() || 'breaktruck-data.json',
+                token: document.getElementById('ghToken').value.trim(),
+                auto: document.getElementById('ghAuto').checked
+            };
+            localStorage.setItem('bt_gh_cfg', JSON.stringify(cfg));
+            ghStatus('Nastavenia uložené', true);
+        }
+
+        async function ghPullNow() {
+            saveGhCfg();
+            const cfg = ghGetCfg();
+            try {
+                ghStatus('Sťahujem…');
+                const remote = await ghFetchRemote(cfg);
+                if (!remote) { ghStatus('Súbor na GitHube zatiaľ neexistuje – klikni na „Nahrať".', false); return; }
+                if (!confirm('Nahradiť aktuálne suroviny, recepty a plány dátami z GitHubu?')) { ghStatus(''); return; }
+                applySnapshot(remote);
+                localStorage.setItem('bt_snap', JSON.stringify(getSnapshot()));
+                localStorage.setItem('bt_modified', remote.savedAt || new Date().toISOString());
+                ghStatus('✓ Dáta stiahnuté z GitHubu', true);
+            } catch(e) { ghStatus('✗ Stiahnutie zlyhalo: ' + e.message, false); }
+        }
+
+        async function ghPushNow() {
+            saveGhCfg();
+            localStorage.setItem('bt_modified', new Date().toISOString());
+            await ghPush();
+        }
+
+        // ===== DENNÝ PLÁNOVAČ =====
+        let dpPlans = {};        // { id: { name, meals: [...] } }
+        let dpActivePlanId = null;
+        let dpMealCount = 3;
+        const dpMealNames = ['Raňajky', 'Desiata', 'Obed', 'Olovrant', 'Večera', 'Druhá večera'];
+
+        function loadDpPlans() {
+            try { dpPlans = JSON.parse(localStorage.getItem('bt_day_plans') || '{}'); } catch(e) { dpPlans = {}; }
+        }
+
+        function saveDpPlans() {
+            localStorage.setItem('bt_day_plans', JSON.stringify(dpPlans));
+            scheduleSync();
+        }
+
+        function openDayPlanner() {
+            loadDpPlans();
+            renderDpPlanSelector();
+            // Nový prázdny plán
+            dpActivePlanId = null;
+            document.getElementById('dpPlanName').value = '';
+            setMealCount(3);
+            document.getElementById('dayPlannerOverlay').classList.add('open');
+        }
+
+        function closeDayPlanner() {
+            document.getElementById('dayPlannerOverlay').classList.remove('open');
+        }
+
+        function renderDpPlanSelector() {
+            const sel = document.getElementById('dpPlanSelector');
+            const current = sel.value;
+            sel.innerHTML = '<option value="">— Nový plán —</option>';
+            Object.entries(dpPlans).forEach(([id, plan]) => {
+                const opt = document.createElement('option');
+                opt.value = id;
+                opt.textContent = plan.name;
+                if (id === dpActivePlanId) opt.selected = true;
+                sel.appendChild(opt);
+            });
+            if (!dpActivePlanId && current) sel.value = current;
+        }
+
+        function loadDayPlan(id) {
+            if (!id) {
+                dpActivePlanId = null;
+                document.getElementById('dpPlanName').value = '';
+                setMealCount(3);
+                return;
+            }
+            const plan = dpPlans[id];
+            if (!plan) return;
+            dpActivePlanId = id;
+            document.getElementById('dpPlanName').value = plan.name;
+            dpMealCount = plan.meals.length || 3;
+            renderDpMeals(plan.meals);
+            updateDpTotal();
+        }
+
+        function saveDayPlan() {
+            const name = document.getElementById('dpPlanName').value.trim();
+            if (!name) { alert('Zadaj názov plánu'); return; }
+
+            const meals = collectDpMeals();
+            const id = dpActivePlanId || ('dp_' + Date.now());
+            dpPlans[id] = { name, meals };
+            dpActivePlanId = id;
+            saveDpPlans();
+            renderDpPlanSelector();
+            document.getElementById('dpPlanSelector').value = id;
+            alert(`✅ Plán "${name}" uložený!`);
+        }
+
+        function deleteDayPlan() {
+            if (!dpActivePlanId) return;
+            const plan = dpPlans[dpActivePlanId];
+            if (!plan || !confirm(`Zmazať plán "${plan.name}"?`)) return;
+            delete dpPlans[dpActivePlanId];
+            dpActivePlanId = null;
+            saveDpPlans();
+            renderDpPlanSelector();
+            document.getElementById('dpPlanName').value = '';
+            setMealCount(3);
+        }
+
+        function setMealCount(n) {
+            dpMealCount = n;
+            // Zvýrazni aktívne tlačidlo
+            [1,2,3,4,5,6].forEach(i => {
+                const btn = document.getElementById('dpMealCount' + i);
+                if (btn) btn.classList.toggle('active', i === n);
+            });
+            // Zachovaj existujúce jedlá, pridaj/odobri
+            const grid = document.getElementById('dpMealsGrid');
+            const existing = Array.from(grid.querySelectorAll('.dp-meal-card'));
+            if (existing.length < n) {
+                for (let i = existing.length; i < n; i++) addDpMeal(i);
+            } else if (existing.length > n) {
+                for (let i = existing.length - 1; i >= n; i--) existing[i].remove();
+            }
+            updateDpTotal();
+        }
+
+        function addDpMeal(indexHint) {
+            const grid = document.getElementById('dpMealsGrid');
+            const idx = (indexHint !== undefined) ? indexHint : grid.querySelectorAll('.dp-meal-card').length;
+            const mealId = 'dp_meal_' + Date.now() + '_' + idx;
+            const defaultName = dpMealNames[idx] || ('Jedlo ' + (idx + 1));
+
+            const card = document.createElement('div');
+            card.className = 'dp-meal-card';
+            card.dataset.mealId = mealId;
+
+            card.innerHTML = `
+                <div class="dp-meal-header">
+                    <input type="text" class="dp-meal-name" value="${defaultName}" oninput="updateDpTotal()">
+                    <button class="dp-meal-remove" onclick="this.closest('.dp-meal-card').remove(); updateDpTotal()">×</button>
+                </div>
+                <div class="dp-meal-mode">
+                    <button class="dp-mode-btn active" onclick="dpSetMode(this,'recipe')">📋 Recept</button>
+                    <button class="dp-mode-btn" onclick="dpSetMode(this,'custom')">🧪 Suroviny</button>
+                </div>
+                <div class="dp-recipe-mode">
+                    <select class="dp-recipe-select" onchange="dpRecipeSelected(this)">
+                        <option value="">— vyber recept —</option>
+                        ${dpGetAllRecipeOptions()}
+                    </select>
+                </div>
+                <div class="dp-custom-mode" style="display:none;">
+                    <div class="dp-ings"></div>
+                    <button class="btn btn-add" onclick="dpAddIngRow(this)" style="width:100%; padding:6px; font-size:0.75rem; margin-top:4px;">+ Ingrediencia</button>
+                </div>
+                <div class="dp-meal-macros" id="macro_${mealId}">
+                    <strong>Kcal:</strong> 0 | <strong>B:</strong> 0g | <strong>T:</strong> 0g | <strong>S:</strong> 0g
+                </div>
+            `;
+            grid.appendChild(card);
+            dpMealCount = grid.querySelectorAll('.dp-meal-card').length;
+            updateDpTotal();
+        }
+
+        function dpGetAllRecipeOptions() {
+            const allShakes = getAllShakes();
+            let opts = '<optgroup label="🥣 Raňajky">';
+            opts += ranajkyData.map(r => `<option value="r:${r.id}">${r.name.replace('⭐ ','')}</option>`).join('');
+            opts += '</optgroup><optgroup label="🥤 Shake">';
+            opts += allShakes.map(s => `<option value="s:${s.id}">${s.name}</option>`).join('');
+            opts += '</optgroup>';
+            return opts;
+        }
+
+        function dpSetMode(btn, mode) {
+            const card = btn.closest('.dp-meal-card');
+            card.querySelectorAll('.dp-mode-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            card.querySelector('.dp-recipe-mode').style.display = mode === 'recipe' ? '' : 'none';
+            card.querySelector('.dp-custom-mode').style.display = mode === 'custom' ? '' : 'none';
+            updateDpTotal();
+        }
+
+        function dpRecipeSelected(sel) {
+            const card = sel.closest('.dp-meal-card');
+            const mealId = card.dataset.mealId;
+            const val = sel.value;
+            if (!val) { dpUpdateMealMacros(card, {kcal:0,p:0,f:0,c:0}); updateDpTotal(); return; }
+
+            const [type, id] = val.split(':');
+            let item = null;
+            if (type === 'r') item = ranajkyData.find(r => r.id === id);
+            if (type === 's') item = getShakeItem(id);
+            if (!item) return;
+
+            // Preveď makrá na čísla
+            const macros = dpParseMacros(item);
+            dpUpdateMealMacros(card, macros);
+            updateDpTotal();
+        }
+
+        function dpParseMacros(item) {
+            const parseVal = v => {
+                if (typeof v === 'number') return v;
+                // "32-36g" → priemer
+                const m = String(v).match(/([\d.]+)(?:[-–]([\d.]+))?/);
+                if (!m) return 0;
+                return m[2] ? (parseFloat(m[1]) + parseFloat(m[2])) / 2 : parseFloat(m[1]);
+            };
+            return {
+                kcal: parseVal(item.kcal),
+                p: parseVal(item.p),
+                f: parseVal(item.f),
+                c: parseVal(item.c)
+            };
+        }
+
+        function dpAddIngRow(btn) {
+            const card = btn.closest('.dp-meal-card');
+            const ingsDiv = card.querySelector('.dp-ings');
+            const row = document.createElement('div');
+            row.className = 'dp-ing-row';
+            const options = defaultIngredients.map(n => `<option value="${n}">${n}</option>`).join('');
+            row.innerHTML = `
+                <select onchange="dpIngChanged(this)">
+                    <option value="">— surovina —</option>
+                    ${options}
+                </select>
+                <input type="number" min="0" step="0.1" placeholder="0" oninput="dpCalcCustom(this.closest('.dp-meal-card'))">
+                <span class="dp-unit">-</span>
+                <button onclick="this.parentElement.remove(); dpCalcCustom(this.closest('.dp-meal-card'))">×</button>
+            `;
+            ingsDiv.appendChild(row);
+        }
+
+        function dpIngChanged(sel) {
+            const row = sel.closest('.dp-ing-row');
+            const unit = row.querySelector('.dp-unit');
+            const macro = ingredientMacros[sel.value];
+            unit.textContent = macro ? macro.unit : '-';
+            dpCalcCustom(sel.closest('.dp-meal-card'));
+        }
+
+        function dpCalcCustom(card) {
+            if (!card) return;
+            const rows = card.querySelectorAll('.dp-ing-row');
+            const totals = { kcal: 0, p: 0, f: 0, c: 0 };
+            rows.forEach(row => {
+                const sel = row.querySelector('select');
+                const inp = row.querySelector('input');
+                const name = sel?.value;
+                const amount = parseFloat(inp?.value);
+                const macro = ingredientMacros[name];
+                if (name && macro && amount > 0) {
+                    const ratio = amount / macro.per;
+                    totals.kcal += macro.kcal * ratio;
+                    totals.p += macro.p * ratio;
+                    totals.f += macro.f * ratio;
+                    totals.c += macro.c * ratio;
+                }
+            });
+            dpUpdateMealMacros(card, totals);
+            updateDpTotal();
+        }
+
+        function dpUpdateMealMacros(card, m) {
+            const el = card.querySelector('.dp-meal-macros');
+            if (el) el.innerHTML = `<strong>Kcal:</strong> ${Math.round(m.kcal)} | <strong>B:</strong> ${(+m.p).toFixed(1)}g | <strong>T:</strong> ${(+m.f).toFixed(1)}g | <strong>S:</strong> ${(+m.c).toFixed(1)}g`;
+        }
+
+        function updateDpTotal() {
+            const cards = document.querySelectorAll('#dpMealsGrid .dp-meal-card');
+            const totals = { kcal: 0, p: 0, f: 0, c: 0 };
+            cards.forEach(card => {
+                const macroEl = card.querySelector('.dp-meal-macros');
+                if (!macroEl) return;
+                const txt = macroEl.innerText || macroEl.textContent;
+                const nums = txt.match(/[\d.]+/g);
+                if (nums && nums.length >= 4) {
+                    totals.kcal += parseFloat(nums[0]) || 0;
+                    totals.p += parseFloat(nums[1]) || 0;
+                    totals.f += parseFloat(nums[2]) || 0;
+                    totals.c += parseFloat(nums[3]) || 0;
+                }
+            });
+            [1,2,3,4,5,6].forEach(i => {
+                const b = document.getElementById('dpMealCount' + i);
+                if (b) b.classList.toggle('active', i === cards.length);
+            });
+            const el = document.getElementById('dpDayTotal');
+            if (el) el.innerHTML = `
+                <span class="dp-total-title">Denný súčet (${cards.length} jedál)</span>
+                <span><strong>Kcal:</strong> ${Math.round(totals.kcal)}</span>
+                <span><strong>B:</strong> ${totals.p.toFixed(1)}g</span>
+                <span><strong>T:</strong> ${totals.f.toFixed(1)}g</span>
+                <span><strong>S:</strong> ${totals.c.toFixed(1)}g</span>
+            `;
+        }
+
+        function collectDpMeals() {
+            const meals = [];
+            document.querySelectorAll('#dpMealsGrid .dp-meal-card').forEach(card => {
+                const name = card.querySelector('.dp-meal-name')?.value || '';
+                const isRecipeMode = card.querySelector('.dp-recipe-mode')?.style.display !== 'none';
+                const meal = { name, mode: isRecipeMode ? 'recipe' : 'custom' };
+
+                if (isRecipeMode) {
+                    meal.recipeId = card.querySelector('.dp-recipe-select')?.value || '';
+                } else {
+                    meal.ingredients = [];
+                    card.querySelectorAll('.dp-ing-row').forEach(row => {
+                        const ing = row.querySelector('select')?.value;
+                        const amt = row.querySelector('input')?.value;
+                        if (ing && amt) meal.ingredients.push({ ing, amt: parseFloat(amt) });
+                    });
+                }
+
+                const macroEl = card.querySelector('.dp-meal-macros');
+                const txt = macroEl?.innerText || '';
+                const nums = txt.match(/[\d.]+/g);
+                if (nums && nums.length >= 4) {
+                    meal.kcal = parseFloat(nums[0]);
+                    meal.p = parseFloat(nums[1]);
+                    meal.f = parseFloat(nums[2]);
+                    meal.c = parseFloat(nums[3]);
+                }
+                meals.push(meal);
+            });
+            return meals;
+        }
+
+        function renderDpMeals(meals) {
+            const grid = document.getElementById('dpMealsGrid');
+            grid.innerHTML = '';
+            meals.forEach((meal, idx) => addDpMeal(idx));
+
+            // Naplň hodnoty
+            const cards = grid.querySelectorAll('.dp-meal-card');
+            meals.forEach((meal, idx) => {
+                const card = cards[idx];
+                if (!card) return;
+                const nameInp = card.querySelector('.dp-meal-name');
+                if (nameInp) nameInp.value = meal.name || dpMealNames[idx] || '';
+
+                if (meal.mode === 'custom') {
+                    const modeBtns = card.querySelectorAll('.dp-mode-btn');
+                    dpSetMode(modeBtns[1], 'custom');
+                    if (meal.ingredients) {
+                        meal.ingredients.forEach(({ ing, amt }) => {
+                            dpAddIngRow(card.querySelector('.dp-custom-mode button'));
+                            const rows = card.querySelectorAll('.dp-ing-row');
+                            const row = rows[rows.length - 1];
+                            const sel = row.querySelector('select');
+                            if (sel) { sel.value = ing; dpIngChanged(sel); }
+                            const inp = row.querySelector('input');
+                            if (inp) inp.value = amt;
+                        });
+                        dpCalcCustom(card);
+                    }
+                } else {
+                    if (meal.recipeId) {
+                        const sel = card.querySelector('.dp-recipe-select');
+                        if (sel) { sel.value = meal.recipeId; dpRecipeSelected(sel); }
+                    }
+                }
+            });
+            [1,2,3,4,5,6].forEach(i => {
+                const btn = document.getElementById('dpMealCount' + i);
+                if (btn) btn.classList.toggle('active', i === meals.length);
+            });
+            updateDpTotal();
+        }
+
+        async function exportToPdf() {
+            const btn = document.querySelector('.btn-export');
+            const origText = btn.innerHTML;
+            btn.innerHTML = '⏳ Generujem...';
+            btn.disabled = true;
+
+            try {
+                // Načítaj html2canvas ak ešte nie je
+                if (!window.html2canvas) {
+                    await new Promise((resolve, reject) => {
+                        const s = document.createElement('script');
+                        s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+                        s.onload = resolve;
+                        s.onerror = reject;
+                        document.head.appendChild(s);
+                    });
+                }
+
+                const grid = document.getElementById('weeklyGridPart1');
+
+                const canvas = await html2canvas(grid, {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: null,
+                    scrollX: 0,
+                    scrollY: -window.scrollY,
+                    windowWidth: document.documentElement.scrollWidth,
+                    logging: false
+                });
+
+                canvas.toBlob(function(blob) {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'BreakTruck-Plan-' + new Date().toISOString().split('T')[0] + '.jpg';
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+                    URL.revokeObjectURL(url);
+                }, 'image/jpeg', 0.95);
+
+            } catch(e) {
+                alert('Export sa nepodaril: ' + e.message);
+            } finally {
+                btn.innerHTML = origText;
+                btn.disabled = false;
+            }
+        }
+
+        window.onload = initApp;
+    </script>
+    <!-- ===== GITHUB SYNC ===== -->
+    <div id="ghModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>☁️ Synchronizácia s GitHubom</h3>
+            <p style="font-size:0.82rem; color:var(--text-secondary); line-height:1.5; margin-bottom:14px;">
+                Suroviny, recepty a denné plány sa ukladajú do súboru v tvojom repozitári. Vďaka tomu zostanú aj po nahratí appky na GitHub a budú rovnaké na všetkých zariadeniach.
+            </p>
+            <label class="modal-label">Používateľ / organizácia</label>
+            <input type="text" id="ghOwner" class="modal-input" placeholder="napr. mrIT">
+            <label class="modal-label">Repozitár</label>
+            <input type="text" id="ghRepo" class="modal-input" placeholder="napr. breaktruck">
+            <div style="display:grid; grid-template-columns:1fr 2fr; gap:10px;">
+                <div><label class="modal-label">Vetva</label><input type="text" id="ghBranch" class="modal-input" placeholder="main"></div>
+                <div><label class="modal-label">Súbor s dátami</label><input type="text" id="ghPath" class="modal-input" placeholder="breaktruck-data.json"></div>
+            </div>
+            <label class="modal-label">Access token (fine-grained)</label>
+            <input type="password" id="ghToken" class="modal-input" placeholder="github_pat_..." autocomplete="off">
+            <label style="display:flex; align-items:center; gap:8px; font-size:0.85rem; margin-bottom:14px; cursor:pointer;">
+                <input type="checkbox" id="ghAuto"> Automaticky nahrávať zmeny na GitHub
+            </label>
+            <div style="font-size:0.74rem; color:var(--text-secondary); line-height:1.55; background:var(--overlay-inset); border:1px dashed var(--card-border); border-radius:8px; padding:10px 12px; margin-bottom:12px;">
+                <strong>Token:</strong> GitHub → Settings → Developer settings → Fine-grained tokens → vyber iba tento repozitár a oprávnenie <em>Contents: Read and write</em>. Token sa ukladá len v tomto prehliadači. Ak je repozitár verejný, dátový súbor je verejne čitateľný.<br>
+                Bez tokenu appka dáta len načíta zo súboru v repozitári (stránka na GitHub Pages), zapisovať nemôže.
+            </div>
+            <div id="ghStatus" style="font-size:0.82rem; min-height:1.2em; margin-bottom:6px; color:var(--text-secondary);"></div>
+            <div class="modal-footer" style="flex-wrap:wrap; justify-content:space-between;">
+                <button class="btn-modal-cancel" onclick="closeGhModal()">Zavrieť</button>
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    <button class="btn-modal-cancel" onclick="ghPullNow()">⬇ Stiahnuť</button>
+                    <button class="btn-modal-cancel" onclick="ghPushNow()">⬆ Nahrať</button>
+                    <button class="btn-modal-save" onclick="saveGhCfg()">Uložiť nastavenia</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== DENNÝ PLÁNOVAČ ===== -->
+    <div id="dayPlannerOverlay" class="dp-overlay">
+        <div class="dp-box">
+            <div class="dp-header">
+                <h2>📅 Denný plánovač</h2>
+                <button class="dp-close" onclick="closeDayPlanner()">✕ Zavrieť</button>
+            </div>
+
+            <div class="dp-controls">
+                <select id="dpPlanSelector" class="dp-plan-select" onchange="loadDayPlan(this.value)">
+                    <option value="">— Nový plán —</option>
+                </select>
+                <input type="text" id="dpPlanName" class="dp-plan-name" placeholder="Názov plánu (napr. Bulk deň)">
+                <button class="btn-modal-save" onclick="saveDayPlan()" style="white-space:nowrap; padding:9px 18px;">💾 Uložiť plán</button>
+                <button class="btn-modal-cancel" onclick="deleteDayPlan()" style="white-space:nowrap; padding:9px 14px;">🗑️ Zmazať</button>
+            </div>
+
+            <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px; flex-wrap:wrap;">
+                <span style="font-size:0.85rem; color:var(--text-secondary);">Počet jedál:</span>
+                <div style="display:flex; gap:6px;">
+                    <button class="dp-mode-btn" id="dpMealCount1" onclick="setMealCount(1)" style="min-width:38px;">1</button>
+                    <button class="dp-mode-btn" id="dpMealCount2" onclick="setMealCount(2)" style="min-width:38px;">2</button>
+                    <button class="dp-mode-btn" id="dpMealCount3" onclick="setMealCount(3)" style="min-width:38px;">3</button>
+                    <button class="dp-mode-btn" id="dpMealCount4" onclick="setMealCount(4)" style="min-width:38px;">4</button>
+                    <button class="dp-mode-btn" id="dpMealCount5" onclick="setMealCount(5)" style="min-width:38px;">5</button>
+                    <button class="dp-mode-btn" id="dpMealCount6" onclick="setMealCount(6)" style="min-width:38px;">6</button>
+                </div>
+            </div>
+
+            <div class="dp-total" id="dpDayTotal">
+                <span class="dp-total-title">Denný súčet</span>
+                <span><strong>Kcal:</strong> 0</span>
+                <span><strong>B:</strong> 0g</span>
+                <span><strong>T:</strong> 0g</span>
+                <span><strong>S:</strong> 0g</span>
+            </div>
+
+            <div class="dp-meals-grid" id="dpMealsGrid"></div>
+
+            <button class="btn btn-add" onclick="addDpMeal()" style="width:100%; padding:10px; margin-top:4px;">+ Pridať jedlo</button>
+        </div>
+    </div>
+
+    <!-- Modal: Vytvorenie ingrediencie -->
+    <div id="createIngredientModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>⭐ Vytvoriť novú ingredienciu</h3>
+            <label class="modal-label">Názov ingrediencie</label>
+            <input type="text" id="newIngredientName" class="modal-input" placeholder="napr. Banán">
+            <label class="modal-label">Jednotka</label>
+            <select id="newIngredientUnit" class="modal-input" style="margin-bottom:14px;">
+                <option value="g">100 g</option>
+                <option value="ks">1 ks (kus)</option>
+                <option value="PL">1 PL (polievková lyžička)</option>
+                <option value="ml">100 ml</option>
+            </select>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+                <div><label class="modal-label">Kcal</label><input type="number" id="newIngredientKcal" class="modal-input" placeholder="0" style="margin-bottom:0;"></div>
+                <div><label class="modal-label">Bielkoviny (g)</label><input type="number" id="newIngredientP" class="modal-input" placeholder="0" step="0.1" style="margin-bottom:0;"></div>
+                <div><label class="modal-label">Tuky (g)</label><input type="number" id="newIngredientF" class="modal-input" placeholder="0" step="0.1" style="margin-bottom:0;"></div>
+                <div><label class="modal-label">Sacharidy (g)</label><input type="number" id="newIngredientC" class="modal-input" placeholder="0" step="0.1" style="margin-bottom:0;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal-cancel" onclick="closeCreateIngredientModal()">Zrušiť</button>
+                <button class="btn-modal-save" onclick="saveNewIngredient()">Uložiť ingredienciu</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Editácia receptu -->
+    <div id="editRecipeModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>✏️ Upraviť recept</h3>
+            <input type="hidden" id="editRecipeIsDefault" value="0">
+            <label class="modal-label">Názov receptu</label>
+            <input type="text" id="editRecipeName" class="modal-input" placeholder="Názov receptu">
+            <label class="modal-label" style="margin-bottom:10px;">Ingrediencie <span style="font-weight:400; font-size:0.78rem; color:var(--text-secondary); text-transform:none;">(vyber zo zoznamu pre auto-prepočet makier)</span></label>
+            <div id="editIngredientList"></div>
+            <button class="btn btn-add" onclick="addEditIngredientRow()" style="margin-top:4px; margin-bottom:14px;">+ Pridať ingredienciu</button>
+            <div class="custom-macro-total" id="editMacroTotal" style="margin-bottom:10px;"></div>
+            <p style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:10px;">Pre textové ingrediencie (bez výberu zo zoznamu) zadaj makrá ručne:</p>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:4px;">
+                <div><label class="modal-label">Kcal (ručne)</label><input type="number" id="editRecipeKcal" class="modal-input" placeholder="0" style="margin-bottom:0;"></div>
+                <div><label class="modal-label">Bielkoviny</label><input type="text" id="editRecipeP" class="modal-input" placeholder="napr. 32g" style="margin-bottom:0;"></div>
+                <div><label class="modal-label">Tuky</label><input type="text" id="editRecipeF" class="modal-input" placeholder="napr. 12g" style="margin-bottom:0;"></div>
+                <div><label class="modal-label">Sacharidy</label><input type="text" id="editRecipeC" class="modal-input" placeholder="napr. 45g" style="margin-bottom:0;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal-cancel" onclick="closeEditRecipeModal()">Zrušiť</button>
+                <button class="btn-modal-save" onclick="saveEditedRecipe()">Uložiť zmeny</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Editácia ingrediencie -->
+    <div id="editIngredientModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3>✏️ Upraviť ingredienciu</h3>
+            <input type="hidden" id="editIngIsCustom" value="0">
+            <label class="modal-label">Názov</label>
+            <input type="text" id="editIngName" class="modal-input" placeholder="Názov">
+            <label class="modal-label">Jednotka</label>
+            <select id="editIngUnit" class="modal-input" style="margin-bottom:14px;">
+                <option value="g">100 g</option>
+                <option value="ks">1 ks (kus)</option>
+                <option value="PL">1 PL (polievková lyžička)</option>
+                <option value="ml">100 ml</option>
+            </select>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px;">
+                <div><label class="modal-label">Kcal</label><input type="number" id="editIngKcal" class="modal-input" placeholder="0" style="margin-bottom:0;"></div>
+                <div><label class="modal-label">Bielkoviny (g)</label><input type="number" id="editIngP" class="modal-input" placeholder="0" step="0.1" style="margin-bottom:0;"></div>
+                <div><label class="modal-label">Tuky (g)</label><input type="number" id="editIngF" class="modal-input" placeholder="0" step="0.1" style="margin-bottom:0;"></div>
+                <div><label class="modal-label">Sacharidy (g)</label><input type="number" id="editIngC" class="modal-input" placeholder="0" step="0.1" style="margin-bottom:0;"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-modal-cancel" onclick="closeEditIngredientModal()">Zrušiť</button>
+                <button class="btn-modal-save" onclick="saveEditedIngredient()">Uložiť zmeny</button>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
+
